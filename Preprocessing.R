@@ -1,16 +1,80 @@
-### Cleaning/reformatting ICPSR, Retraction Watch data
+### Data cleaning/preprocessing for ICPSR, Retraction Watch data
+### ICPSR data downloaded 27 September 2025
+### Retraction Watch data downloaded 26 September 2025
 
-library(dplyr)
-library(tidyr)
-library(stringr)
-library(purrr)
-library(lubridate)
+library(tidyverse)
+library(sjmisc)
 library(parallel)
 
 # setwd(...) set working directory to project folder
 
 # for mclapply
 options(mc.cores = parallel::detectCores())
+
+## AUTHOR NAME PROCESSING FUNCTIONS
+
+# for use in get_author_names function
+# flag institutional authors
+org_author_flags <- c(
+  "AGENCY",
+  "ADMINISTRATION",
+  "BUREAU",
+  "CENTER",
+  "COMMISSION",
+  "DEPARTMENT",
+  "ENDOWMENT",
+  "FOUNDATION",
+  "INSTITUTE",
+  "OFFICE",
+  "SERVICE"
+)
+
+# Function to break string into vector of author surnames
+# Set up for [LASTNAME, FIRSTNAME, MIDDLE INITIAL] format
+# Checks for bureau flag strings
+get_author_names_lfm <- function(str) {
+  # if na, return str
+  if (is.na(str)) { return(NA) }
+  # if the author is an organization, return str
+  else if (str_contains(str, org_author_flags, ignore.case = TRUE, logic = "OR")) {
+    return(str)
+  }
+  # else, extract author surnames only, return as sorted vector
+  else {
+    vec_out <- str %>%
+      str_extract_all("(^[^,]+)|(;{1} [^,]+)", simplify = TRUE) %>%
+      lapply(str_extract_all, "[A-Za-z]+", simplify = TRUE) %>%
+      unlist() %>%
+      sort() %>%
+      paste(., collapse = ';') %>%
+      toString()
+    return(vec_out)
+  }
+}
+
+# Function to break string into vector of author surnames
+# Checks for bureau flag strings
+# Assumes [FIRSTNAME, MIDDLE INITIAL, LASTNAME] format 
+get_author_names_fml <- function(str) {
+  # if na, return str
+  if (is.na(str)) { return(str) }
+  # if the author is an organization, return str
+  else if (sjmisc::str_contains(str, org_author_flags, ignore.case = TRUE, logic = "OR")) {
+    return(str)
+  }
+  # else, extract author surnames only, return as sorted semicolon-
+  # separated list
+  else {
+    vec_out <- str %>%
+      str_extract_all("([^ ;]+)(?=[;\n])", simplify = TRUE) %>%
+      lapply(str_extract_all, "[A-Za-z]+", simplify = TRUE) %>%
+      unlist() %>%
+      sort() %>%
+      paste(., collapse = ';') %>%
+      toString()
+    return(vec_out)
+  }
+}
 
 
 ## ICPSR DATA
@@ -44,51 +108,17 @@ icpsr <- icpsr %>%
 # replace 'Anonymous', (author unknown)' with NA
 # created new variable "author_fix" to hold modified author strings
 icpsr <- icpsr %>% 
-  mutate(author_fix = if_else(str_detect(str_to_lower(Author.s.), "anonymous|unknown")==T,NA, Author.s.))
-
-# Maybes: ENDOWMENT, CORPORATION, SURVEY, MISSION, SECRETARY, LABORATORY,
-# DIRECTORATE, 
-org_author_flags <- c(
-  "AGENCY",
-  "ADMINISTRATION",
-  "BUREAU",
-  "CENTER",
-  "COMMISSION",
-  "DEPARTMENT",
-  "FOUNDATION",
-  "INSTITUTE",
-  "OFFICE",
-  "SERVICE"
-)
-
-# function to break string into vector of author surnames
-# set up for [LASTNAME, FIRSTNAME, INITIAL] format
-# checks for bureau flag strings
-get_author_names <- function(str) {
-  # if na, return str
-  if (is.na(str)) { return(NA) }
-  # if the author is an organization, return str
-  else if (sjmisc::str_contains(str, org_author_flags, ignore.case = TRUE, logic = "OR")) {
-    return(str)
-  }
-  # else, extract author surnames only, return as sorted vector
-  else {
-    vec_out <- str %>%
-      str_extract_all("(^[^,]+)|(;{1} [^,]+)", simplify = TRUE) %>%
-      lapply(str_extract_all, "[A-Za-z]+", simplify = TRUE) %>%
-      unlist() %>%
-      sort() %>%
-      paste(., collapse = ';') %>%
-      toString()
-    return(vec_out)
-  }
-}
+  mutate(author_fix = if_else(str_detect(str_to_lower(Author.s.), "anonymous|unknown"), 
+                              NA, Author.s.),
+         .after = Author.s.)
 
 # reformat author name/columns - pull out surname,
 # add column for list of author surnames
-icpsr$"Author.s.list" <- icpsr$author_fix %>% 
-  mclapply(get_author_names, mc.cores = detectCores()) %>%
-  as.character()
+icpsr <- icpsr %>% 
+  mutate(Author.s.list = author_fix %>% 
+           mclapply(get_author_names_lfm) %>%
+           as.character(),
+         .after = Author.s.)
 
 # drop author_fix columns
 icpsr <- subset(icpsr, select = -c(author_fix))
@@ -130,43 +160,23 @@ retractions <- retractions %>%
 retractions <- retractions %>% 
   mutate(across(c("Title") , ~ gsub('(&quot;)', '\"', .)))
 
-# function to break string into vector of author surnames
-# checks for bureau flag strings
-# modified for [FIRSTNAME, INITIAL, LASTNAME] format 
-get_author_names_2 <- function(str) {
-  # if na, return str
-  if (is.na(str)) { return(str) }
-  # if the author is an organization, return str
-  else if (sjmisc::str_contains(str, org_author_flags, ignore.case = TRUE, logic = "OR")) {
-    return(str)
-  }
-  # else, extract author surnames only, return as sorted semicolon-
-  # separated list
-  else {
-    vec_out <- str %>%
-      str_extract_all("([^ ;]+)(?=[;\n])", simplify = TRUE) %>%
-      lapply(str_extract_all, "[A-Za-z]+", simplify = TRUE) %>%
-      unlist() %>%
-      sort() %>%
-      paste(., collapse = ';') %>%
-      toString()
-    return(vec_out)
-  }
-}
-
 # reformat author name/columns - pull out surname,
 # add column for list of author surnames
-retractions$Author.List <- retractions$Author %>% 
-  mclapply(get_author_names_2, mc.cores = detectCores()) %>%
-  as.character()
+retractions <- retractions %>% 
+  mutate(Author.s.list = Author %>%
+           mclapply(get_author_names_fml) %>%
+           as.character(),
+         .after = Author)
 
 # convert RetractionDate, OriginalPaperDate to lubridate Date type
 ret_date_numer = mclapply(retractions$RetractionDate, mdy_hm)
 pub_date_numer = mclapply(retractions$OriginalPaperDate, mdy_hm)
 
 # get retraction year, publication year; add to retractions
-retractions$"RetractionYear" <- mclapply(ret_date_numer, year) %>% as.integer()
-retractions$"OriginalPaperYear" <- mclapply(pub_date_numer, year) %>% as.integer()
+retractions <- retractions %>% 
+  mutate(RetractionYear = mclapply(ret_date_numer, year) %>% as.integer())
+retractions <- retractions %>%
+  mutate(OriginalPaperYear = mclapply(pub_date_numer, year) %>% as.integer())
 rm(ret_date_numer, pub_date_numer)
 
 # write to CSV

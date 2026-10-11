@@ -20,19 +20,19 @@ merged <- read_csv("merged.csv")
 # load data
 df_wos <- list.files(path = "citations/WOS/", pattern = "*.csv") %>%
   paste0("citations/WOS/", .) %>%
-  map(., read_csv, skip = 10, id = 'filepath')
+  map(., read_csv, skip = 10, id = 'file.id')
   
-# keep only filepath (id's cited paper), title, 
+# keep only file.id (id's cited paper), title, 
 # authors, source publication, publication date/year, number
 # of citations; convert to data frame
 df_wos <- lapply(df_wos, subset,
-                 select = c("filepath", "Title", "Authors", 
+                 select = c("file.id", "Title", "Authors", 
                             "Source Title", "Publication Date", "DOI", 
                             "Publication Year", "Total Citations")) %>%
   do.call("rbind", .)
 
-# simplify filepath
-df_wos$filepath <- df_wos$filepath %>%
+# simplify file.id
+df_wos$file.id <- df_wos$file.id %>%
   lapply(str_extract, pattern = "([^\\/]+)\\.csv") %>%
   lapply(str_remove, pattern = "_WOS\\.csv")
 
@@ -40,7 +40,7 @@ df_wos$filepath <- df_wos$filepath %>%
 # add column for list of author surnames
 df_wos$authors.list <- df_wos$Authors %>% 
   mclapply(toupper, mc.cores = detectCores()) %>%
-  mclapply(get_author_names, mc.cores = detectCores()) %>%
+  mclapply(get_author_names_lfm, mc.cores = detectCores()) %>%
   as.character()
 
 # convert Publication Year to numeric
@@ -62,18 +62,18 @@ mod_pub_date <- function(d) {
 # load data
 df_scop <- list.files(path = "citations/Scopus/", pattern = "*.csv") %>%
   paste0("citations/Scopus/", .) %>%
-  map(., read_csv, id = 'filepath')
+  map(., read_csv, id = 'file.id')
 
-# keep only filepath (id's cited paper), title, 
+# keep only file.id (id's cited paper), title, 
 # authors, source publication, publication date/year, number
 # of citations; convert to data frame
 df_scop <- lapply(df_scop, subset,
-                 select = c("filepath", "Title", "Authors", "Source title", 
+                 select = c("file.id", "Title", "Authors", "Source title", 
                             "Year", "DOI", "Cited by")) %>%
   do.call("rbind", .)
 
-# simplify filepath
-df_scop$filepath <- df_scop$filepath %>%
+# simplify file.id
+df_scop$file.id <- df_scop$file.id %>%
   lapply(str_extract, pattern = "([^\\/]+)\\.csv") %>%
   lapply(str_remove, pattern = "_Scopus\\.csv")
 
@@ -81,7 +81,7 @@ df_scop$filepath <- df_scop$filepath %>%
 # upper case only
 df_scop$authors.list <- df_scop$Authors %>% 
   mclapply(toupper, mc.cores = detectCores()) %>%
-  mclapply(get_author_names, mc.cores = detectCores()) %>%
+  mclapply(get_author_names_lfm, mc.cores = detectCores()) %>%
   as.character()
 
 # convert Publication Year to numeric
@@ -96,7 +96,7 @@ df_scop$pub.year <- df_scop$Year %>%
 refs_merged <- full_join(
   x = df_wos %>% filter(!is.na(DOI)),
   y = df_scop %>% filter(!is.na(DOI)),
-  by = join_by(filepath, DOI)
+  by = join_by(file.id, DOI)
 )
 
 # consolidate Title.x, Title.y
@@ -133,12 +133,9 @@ colnames(refs_merged)[c(5, 6)] <- c("pub.date", "doi")
 
 # drop duplicate columns
 refs_merged <- refs_merged %>% subset(
-  select = c('filepath', 'title', 'authors.list', 'source', 'pub.date', 
+  select = c('file.id', 'title', 'authors.list', 'source', 'pub.date', 
              'year', 'doi', 'cited.by')
 )
-
-
-
 
 
 #### FUZZY MATCHING ####
@@ -148,7 +145,7 @@ refs_merged <- refs_merged %>% subset(
 refs_merged_fuzzy <- full_join(
   x = df_wos %>% filter(is.na(DOI)),
   y = df_scop %>% filter(is.na(DOI)),
-  by = join_by(filepath, Title, authors.list, pub.year)
+  by = join_by(file.id, Title, authors.list, pub.year)
 )
 
 # consolidate Source Title columns
@@ -171,14 +168,14 @@ colnames(refs_merged_fuzzy)[c(2, 6, 10)] <- c("title", "pub.date", "year")
 
 # drop duplicate columns
 refs_merged_fuzzy <- refs_merged_fuzzy %>% subset(
-  select = c('filepath', 'title', 'authors.list', 'source', 'pub.date', 'year', 'doi', 'cited.by')
+  select = c('file.id', 'title', 'authors.list', 'source', 'pub.date', 'year', 'doi', 'cited.by')
 ) %>% as.data.frame()
 
 # append fuzzy matches to DOI matches
 refs_merged <- rbind(refs_merged, refs_merged_fuzzy)
 
-# unnest/unlist filepath, year, for write_csv
-refs_merged <- unnest(refs_merged, cols = c(filepath, year))
+# unnest/unlist file.id, year, for write_csv
+refs_merged <- unnest(refs_merged, cols = c(file.id, year))
 
 # write to CSV
 write_csv(refs_merged, "citations/refs_merged.csv")

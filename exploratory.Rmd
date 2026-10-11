@@ -1,5 +1,5 @@
 ---
-title: "ICPSR/Retraction Watch, First Look"
+title: "ICPSR/Retraction Watch Data, Exploratory Analysis"
 author: "Ashvin Narayan"
 date: "26 September 2025"
 output: pdf_document
@@ -11,19 +11,39 @@ library(tidyverse)
 library(ggplot2)
 library(lubridate)
 
-icpsr <- read.csv("icpsr/icpsr_final.csv")
-retractions <- read.csv("retraction-watch/rw_final.csv")
+# read in data
+icpsr = data.frame(read.csv(
+  "https://raw.githubusercontent.com/ashnryn/article-retractions/refs/heads/main/icpsr/icpsr_bib.csv", 
+  na.strings = ""
+  ))
+retractions = data.frame(read.csv(
+  "https://raw.githubusercontent.com/ashnryn/article-retractions/refs/heads/main/retraction-watch/retraction_watch.csv",
+  na.strings = c("", "unavailable")
+  ))
 ```
 
-### DOIs available?
+### DOIs
 
 ```{r dois-1}
-# What proportion of entries in each table have DOIs (ICPSR, Retraction Watch)
-c(length(icpsr$DOI[which(!is.na(icpsr$DOI))]) / length(icpsr$DOI),
-  length(retractions$OriginalPaperDOI[which(!is.na(retractions$OriginalPaperDOI))]) /
-    length(retractions$OriginalPaperDOI))
+# Any duplicate DOIs in ICPSR data?
+(length(unique(icpsr$DOI)) != length(icpsr$DOI))
 
-# Duplicate DOIs in retractions?
+# When we exclude NAs?
+icpsr |> 
+  drop_na(DOI) |>
+  add_count(DOI) |> 
+  filter(n > 1) |>
+  nrow()
+
+# what number/proportion have DOIs?
+sum(!is.na(icpsr$DOI))
+mean(!is.na(icpsr$DOI))
+```
+
+Only "duplicate" DOIs in ICPSR dataset are NA values.
+
+```{r dois-2}
+# Duplicate DOIs in retractions (excluding NAs)?
 retractions |> 
   drop_na(OriginalPaperDOI) |>
   add_count(OriginalPaperDOI) |> 
@@ -32,12 +52,23 @@ retractions |>
   select("Record.ID", "Title", "OriginalPaperDOI", "n") |>
   nrow()
 
-# Retraction Watch database contains 'duplicate' DOIs - if a paper 
-# was corrected then retracted, there are separate entries for the 
-# correction and the retraction
+# number/proportion that have DOIs?
+sum(!is.na(retractions$OriginalPaperDOI))
+mean(!is.na(retractions$OriginalPaperDOI))
+```
 
-# pivot_wider before merging?
+Retraction Watch database contains 'duplicate' DOIs - if a paper was corrected then retracted, there are separate entries for the correction and the retraction, both of which have the same `OriginalPaperDOI` variable.
 
+```{r dois-3}
+# What proportion of entries in each table have DOIs (ICPSR, Retraction Watch)
+c(length(icpsr$DOI[which(!is.na(icpsr$DOI))]) / length(icpsr$DOI),
+  length(retractions$OriginalPaperDOI[which(!is.na(retractions$OriginalPaperDOI))]) /
+    length(retractions$OriginalPaperDOI))
+```
+
+### Retraction Watch - Retraction Reasons
+
+```{r rr-1}
 # How many entries for each type of retraction reason?
 retractions |>
   drop_na(RetractionNature) |>
@@ -45,38 +76,14 @@ retractions |>
   summarize(n())
 ```
 
-```{r dois-2}
-# Duplicate DOIs in ICPSR?
-
-icpsr |> 
-  drop_na(DOI) |>
-  add_count(DOI) |> 
-  filter(n > 1) |>
-  distinct() |>
-  select("Reference.ID", "Title", "DOI", "n") |>
-  nrow()
-
-# Doesn't look like it! Thank you data librarians :)
-```
-
-\newpage
-
 ### RIS Types
 
 ```{r icpsr-ris-type}
 # Article type found in 'RIS.Type' column, not 'Article.Type'/'Type.of.Work'
-
 # For entries without DOIs in ICPSR, what type of materials are they?
 
-# 'RIS.Type' available for what proportion of icpsr entries?
-icpsr |>
-  drop_na(RIS.Type) |>
-  select("Reference.ID", "Title", "DOI", "RIS.Type") |>
-  nrow() / nrow(icpsr)
-
+# 'RIS.Type' unavailable any ICPSR entries?
 any(is.na(icpsr$RIS.Type))
-
-# Available for all entries!
 
 # How many entries associated with each type of work?
 icpsr |>
@@ -88,13 +95,11 @@ icpsr |>
 ```
 
 ```{r rw-article-types}
-# 'ArticleType' unavailable for what proportion of RW entries?
+# 'ArticleType' available for what proportion of RW entries?
 retractions |>
   select(Record.ID, ArticleType) |>
   drop_na(ArticleType) |>
   nrow() / nrow(retractions)
-
-# ArticleType available for all RW entries, looks like!
 
 # How many entries associated with each type of work in RW?
 retractions |>
@@ -104,18 +109,14 @@ retractions |>
   group_by(ArticleType) |>
   summarize(count = n()) |>
   arrange(desc(count))
-
-# These overlap - ArticleType is a list-type column
 ```
 
-\newpage
+`ArticleType` is a list-type column - an entry may have multiple types listed in semi-colon separated list format.
 
 ### Publishers
 
-Chunk below is set to eval = FALSE, 'Publisher' and 'Secondary.Title' are not included in final version of ICPSR data output from Preprocessing.R.
-
-```{r publishers, eval = FALSE}
-# Publication name available for what proportion of entries?
+```{r publishers-1}
+# Publication name available for what proportion of ICPSR entries?
 
 # Secondary.Title includes publication name if entry is 
 # a journal/newspaper
@@ -131,9 +132,9 @@ icpsr |>
   select(Reference.ID, Publisher) |>
   drop_na(Publisher) |>
   nrow() / nrow(icpsr)
+```
 
-# Around 36% of icpsr entries list the publisher
-
+```{r publishers-2}
 # What about those entries without DOI?
 
 # Secondary.Title
@@ -149,9 +150,9 @@ icpsr |>
   select(Reference.ID, Publisher) |>
   drop_na(Publisher) |>
   nrow() / nrow(filter(icpsr, is.na(DOI)))
+```
 
-# Around 64% of entries without a DOI have a publisher listed
-
+```{r publishers-3}
 # What publications appear frequently in ISPCR?
 
 # Secondary.Title
@@ -171,7 +172,7 @@ icpsr |>
   arrange(desc(count))
 ```
 
-```{r publishers-2}
+```{r publishers-4}
 # Publication name available for what proportion of entries in RW?
 
 # Secondary.Title includes publication name if entry is 
@@ -185,7 +186,6 @@ retractions |>
 # of the article (incl. journals, books, serials, etc)
 
 # What journals are most common in RW?
-
 retractions |> 
   select(Record.ID, Journal) |>
   drop_na(Journal) |>
@@ -195,9 +195,35 @@ retractions |>
   arrange(desc(count))
 ```
 
+### Publication/Retraction Dates
 
+```{r year-1}
+# do all entries in icpsr have publication date info?
+icpsr |> summarise(
+  n = sum(!is.na(Date.Published)), 
+  prop = mean(!is.na(Date.Published))
+)
 
+# in retraction watch?
+retractions |> summarise(
+  n = is.na(OriginalPaperDate) %>% sum(), 
+  prop = is.na(OriginalPaperDate) %>% mean()
+)
 
+# what about icpsr publication year?
+icpsr |> summarise(
+  n = sum(!is.na(Year.Published)), 
+  prop = mean(!is.na(Year.Published))
+)
+
+# RW retraction date?
+retractions |> summarise(
+  n = is.na(RetractionDate) %>% sum(), 
+  prop = is.na(RetractionDate) %>% mean()
+)
+```
+
+No Year.Published equivalent for Retraction Watch, but all RW entries have OriginalPaperDate data, so publication year can be derived from that.
 
 
 

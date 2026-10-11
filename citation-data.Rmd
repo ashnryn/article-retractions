@@ -1,5 +1,7 @@
 ---
 title: "Citations of Retracted ICPSR Papers"
+author: "Ashvin Narayan"
+date: "2 September 2026"
 output: pdf_document
 ---
 
@@ -7,71 +9,66 @@ output: pdf_document
 library(tidyverse)
 library(parallel)
 library(lubridate)
-library(RColorBrewer)
+library(grid)
 
 knitr::opts_chunk$set(echo = TRUE)
 # setwd(...)
 
 # load data
 merged <- read_csv("merged.csv")
-refs <- read_csv("citations/refs_merged.csv")
+refs <- read.csv("citations/refs_merged.csv", row.names = NULL)
 ```
 
 Number of citations:
-
 ```{r}
 # add file id column to merged - TODO: move to dc/preprocessing file?
 merged <- merged |> mutate(file.id = NA, .before = Title)
 
-merged$file.id[which(merged$Title == 
-  "Worlds Apart? The Reception of Genetically Modified Foods in Europe and the U.S."
-  )] = "WorldsApart"
-merged$file.id[which(merged$Title == 
-  "Nonmetropolitan sex-role ideologies: A longitudinal study"
-  )] = "NonmetroRole"
-merged$file.id[which(merged$Title ==
-  "School social bonds, school climate, and school misbehavior: A multilevel analysis"
-  )] = "SchoolSocialBonds"
-merged$file.id[which(merged$Title ==
-  "Suicide after natural disasters"
-  )] = "SuicideNatDisasters"
-merged$file.id[which(merged$Title ==
-  "Electronic cigarette use and myocardial infarction among adults in the US Population Assessment of Tobacco and Health"
-  )] = "ECigUse"
-merged$file.id[which(merged$Title ==
-  "The verdict is in: How did they decide? Using drivers' self-reported data to understand officers' decision making during traffic stop encounters"
-  )] = "HowDidTheyDecide"
-merged$file.id[which(merged$Title ==
-  "Chronic adolescent marijuana use as a risk factor for physical and mental health problems in young adult men"
-  )] = "MarijuanaUse"
-merged$file.id[which(merged$Title ==
-  "Tuning in, not turning out: Evaluating the impact of ethnic television on political participation"
-  )] = "TurningIn"
-merged$file.id[which(merged$Title ==
-  "Implications of new hypertension guidelines in the United States"
-  )] = "HypertensionGuidelines"
+merged_names = c("Worlds Apart? The Reception of Genetically Modified Foods in Europe and the U.S." = 
+                   "Gaskell et al. (1999)",
+                 "Nonmetropolitan sex-role ideologies: A longitudinal study" = 
+                   "Johnson (1999)",
+                 "School social bonds, school climate, and school misbehavior: A multilevel analysis" = 
+                   "Stewart (2003)",
+                 "Suicide after natural disasters" = 
+                   "Krug et al. (1998)",
+                 "Electronic cigarette use and myocardial infarction among adults in the US Population Assessment of Tobacco and Health" = 
+                   "Bhatta & Glantz (2019)",
+                 "The verdict is in: How did they decide? Using drivers' self-reported data to understand officers' decision making during traffic stop encounters" = 
+                   "Boateng & Howley (2020)",
+                 "Chronic adolescent marijuana use as a risk factor for physical and mental health problems in young adult men" = 
+                   "Bechtold et al. (2015)",
+                 "Tuning in, not turning out: Evaluating the impact of ethnic television on political participation" = 
+                   "Velez & Newman (2019)",
+                 "Implications of new hypertension guidelines in the United States" = 
+                   "Bertoia et al. (2011)"
+                 )
 
-# add retraction dates to refs
-refs <- refs |> mutate(ret.date = NA, .after = year)
+merged <- merged |> mutate(file.id = merged_names[merged$Title], .before = Title)
 
-for (r in 1:nrow(refs)) {
-  ix = which(refs$filepath[r] == merged$file.id)
-  refs$ret.date[r] = merged$RetractionDate[ix]
-}
+ref_names = c("WorldsApart" = "Gaskell et al. (1999)",
+              "NonmetroSexRole" = "Johnson (1999)",
+              "SchoolSocialBonds" = "Stewart (2003)",
+              "SuicideNatDisasters" = "Krug et al. (1998)",
+              "ECigUse" = "Bhatta & Glantz (2019)",
+              "HowDidTheyDecide" = "Boateng & Howley (2020)",
+              "MarijuanaUse" = "Bechtold et al. (2015)",
+              "TuningIn" = "Velez & Newman (2019)",
+              "HypertensionGuidelines" = "Bertoia et al. (2011)")
 
-# add retraction years to refs
-refs <- refs |> mutate(ret.year = NA, .after = ret.date)
+refs <- refs |> mutate(file.id = ref_names[refs$file.id], .before = title)
 
-for (r in 1:nrow(refs)) {
-  ix = which(refs$filepath[r] == merged$file.id)
-  refs$ret.year[r] = merged$RetractionYear[ix]
-}
+# add retraction dates, years to refs
+refs <- refs |> 
+  merge(merged[, c("file.id", "RetractionDate", "RetractionYear")],
+        by = "file.id", all = TRUE)
+names(refs)[9:10] <- c("ret.date", "ret.year")
 
 # number of citations per paper
-refs |> group_by(filepath) |> count()
+refs |> group_by(file.id) |> count()
 
 # number of citations per paper by year
-refsbyyear <- refs |> group_by(filepath, year, ret.year) |>
+refsbyyear <- refs |> group_by(file.id, year, ret.year) |>
   summarise(num_citations = n())
 (head(refsbyyear, 20))
 ```
@@ -81,25 +78,23 @@ Plots of citations by year. Retraction Year in red.
 ```{r}
 # plot citations by year
 refsbyyear |> 
-  group_by(filepath) |>
+  group_by(file.id) |>
   ggplot(aes(x = year, y = num_citations)) +
     geom_line() +
     geom_vline(aes(xintercept = ret.year), colour = "red") +
     xlim(1990, 2030) +
     ylim(0, 50) +
-    facet_wrap(~filepath)
+    facet_wrap(~file.id)
 
 ```
 
 Summary table - number of citations before and after retraction year:
-
 ```{r}
-refsbyyear |> group_by(filepath, year <= ret.year) |>
+refsbyyear |> group_by(file.id, year <= ret.year) |>
   count()
 ```
 
 Flag whether a retracted article was cited the same year it was retracted:
-
 ```{r}
 # create flag
 refs <- refs |> mutate(ref.same.year = (year == ret.year))
@@ -112,7 +107,6 @@ refs |> group_by(ref.same.year, !is.na(pub.date)) |> summarise(n())
 ```
 
 Pulling citation data manually for retractions for which `ret.same.year == TRUE`:
-
 ```{r}
 # setwd(...)
 
@@ -128,15 +122,12 @@ Pulling citation data manually for retractions for which `ret.same.year == TRUE`
 ```
 
 Manually downloaded data:
-
 ```{r}
 # read edited file into new df
 refs_manual <- read.csv("refs_same_year_final.csv")
 ```
 
-
-Reformat pub.date
-
+Reformat pub.date:
 ```{r}
 month.names <- c(
   'JAN' = 1,
@@ -210,7 +201,6 @@ for (r in 1:nrow(refs)) {
 ```
 
 Flag if month AND year of ref publication are same as retraction month and year
-
 ```{r}
 # add retraction months to refs
 refs <- refs |> mutate(
@@ -225,72 +215,238 @@ refs <- refs |> mutate(
 )
 
 # number citing papers retracted during the publication month
-refs |> group_by((year == ret.year) & (pub.month == ret.month)) |> summarise(n())
+refs |> group_by(same_month = ((year == ret.year) & (pub.month == ret.month))) |> 
+  summarise(n = n())
+
+refs |> group_by(same_date = (year == ret.year) & 
+                   (pub.month == ret.month) & 
+                   (pub.day == ret.day)) |>
+  summarise(n = n())
 ```
 
 More granular before/after retraction counts - only 3 refs published in retraction year for which no month could be obtained (1 publication citing "Suicide after natural disasters...", 2 citing "Worlds Apart? ...")
-
 ```{r}
-refs |> group_by(filepath, ((year < ret.year) | ((year == ret.year) & (pub.month < ret.month)))) |> 
+# color palette - Paul Tol's "Muted"
+muted <- c("#332288", "#88ccee", "#44aa99","#117733","#999933","#ddcc77",
+           "#cc6677", "#882255", "#aa4499", "#dddddd")
+
+refs |> group_by(file.id, ((year < ret.year) | (ref.same.year & (pub.month < ret.month)))) |> 
   count()
+
+# visualise
+refs |> select(file.id, year, ret.year, pub.month, ret.month, ref.same.year) |>
+  filter(!ref.same.year | !is.na(pub.month)) |>
+  mutate(after.ret = ((year > ret.year) | (ref.same.year & (pub.month > ret.month)))) |>
+  group_by(file.id, after.ret) |>
+  summarise(n = n()) |>
+  group_by(file.id) |>
+  mutate(freq = n / sum(n)) |>
+  ggplot(aes(x = file.id, y = n, fill = after.ret)) +
+    geom_col(width = 0.8, position = "dodge") +
+    geom_text(aes(label = round(freq, 2)), size = 3, 
+              vjust = -0.3, position = position_dodge(1)) +
+    labs(x = "Publication", y = "Number of Citations", fill = "") +
+    scale_fill_manual(values = muted[c(2, 8)], labels = c("Before Remedy", "After Remedy")) +
+    theme_linedraw() +
+    theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1))
+  
 ```
 
-Normalize retraction year, line graph citations against normalized retraction year:
+Export for manual analysis:
+```{r}
+# setwd(...)
 
+write.csv(refs, "refs.csv")
+```
+
+
+Normalize retraction year, line graph citations against normalized retraction year:
 ```{r}
 refs <- refs |> mutate(pub.year.norm = year - ret.year)
 
-
-refs |> group_by(filepath, pub.year.norm) |>
-  count() |>
-  ggplot(aes(x = pub.year.norm, y = n, color = filepath)) +
-    geom_line(linewidth = 0.75) +
-    geom_vline(aes(xintercept = 0), linewidth = 1, linetype = "dashed",
-               color = "black", alpha = 0.3) +
-    labs(x = "Years pre- or post-retraction", y = "Total annual citations",
-         color = "Paper ID") +
-    theme_minimal()
+# for verification
+refs |> group_by(file.id, ret.year) |>
+  summarise(last_citation_year = max(year),
+            last_citation_year_norm = max(pub.year.norm))
 ```
 
 Bubble plot:
+```{r, warning = FALSE}
+library(cowplot)
+library(patchwork)
 
-```{r}
-refs |> group_by(filepath, year, pub.year.norm) |>
-  count() |>
-  ggplot(aes(x = year, y = pub.year.norm, size = n, colour = filepath)) +
-    geom_point(alpha = 0.6) +
-    labs(x = "Year", y = "Years pre- or post-retraction",
-         size = "Number of citations", colour = "Paper ID") +
-    theme_minimal()
+# standardize against total number of citations
+bpdata <- refs |> group_by(file.id, year, pub.year.norm) |>
+  summarise(num_per_year = n()) |>
+  group_by(file.id) |>
+  summarise(year, pub.year.norm, num_per_year,
+    prop_per_year = num_per_year / sum(num_per_year))
+
+# plot w/o legends
+bplot <- ggplot(bpdata, aes(x = pub.year.norm, y = num_per_year, colour = file.id,  size = prop_per_year)) +
+    geom_point(alpha = 0.8) +
+    labs(x = "Years pre- or post-remedy", y = "Number of citations") +
+    scale_color_manual(values = muted) +
+    scale_size(breaks = c(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7), 
+               limits = c(0.001, 0.75), range = c(0.25, 10)) +
+    theme_minimal() +
+    theme(legend.position = "none",
+          plot.margin = unit(c(0.1, 0.1, 0.1, 0.1), "cm"))
+
+# plot w/ size only
+splot <- ggplot(bpdata, aes(x = pub.year.norm, y = num_per_year, size = prop_per_year)) +
+  labs(size = "Proportion of citations") +
+  geom_point(alpha = 0.8) +
+  scale_size(breaks = c(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7), 
+               limits = c(0.001, 0.75), range = c(0.25, 10)) +
+  theme_minimal() +
+  theme(legend.position = "top",
+        legend.text.position = "bottom",
+        legend.key.size = unit(0.4, "cm")) +
+  guides(size = guide_legend(nrow = 1))
+
+# plot w/ colour only
+cplot <- ggplot(bpdata, aes(x = pub.year.norm, y = num_per_year, colour = file.id)) +
+  geom_point(alpha = 0.8) +
+  labs(colour = "Publication") +
+  scale_color_manual(values = muted) +
+  theme_minimal() +
+  theme(legend.key.size = unit(0.5, "cm"))
+
+# extract legends
+leg_size <- get_legend(splot)
+leg_col <- get_legend(cplot)
+
+# blank grid
+empty_plot <- plot_spacer() + theme_void()
+
+# arrange vertical
+bplot_leg_size <- plot_grid(leg_size, bplot, empty_plot, 
+                            rel_heights = c(0.15, 1, 0), nrow = 3)
+
+# arrange horizontal
+bplot_final <- plot_grid(bplot_leg_size, leg_col, 
+                         rel_widths = c(1, 0.3), ncol = 2)
+
+# draw em
+bplot_final
 ```
 
 Area chart:
 
 ```{r}
 # color palette: spectral
-refs |> group_by(filepath, year, pub.year.norm) |>
+refs |> group_by(file.id, year, pub.year.norm) |>
   count() |>
-  ggplot(aes(x = pub.year.norm, y = n, fill = filepath)) +
+  ggplot(aes(x = pub.year.norm, y = n, fill = file.id)) +
+  geom_area() +
+  scale_fill_brewer(palette = "Spectral") +
+  theme_linedraw() +
+  labs(x = "Years pre- or post-retraction",
+       y = "Total citations",
+       fill = "Publication")
+
+# color palette: muted
+refs |> group_by(file.id, year, pub.year.norm) |>
+  count() |>
+  ggplot(aes(x = pub.year.norm, y = n, fill = file.id)) +
+  geom_area() +
+  scale_fill_manual(values = muted) +
+  theme_linedraw() +
+  labs(x = "Years pre- or post-retraction",
+       y = "Total citations",
+       fill = "Publication")
+```
+
+Area plots, standardized year AND number of retractions:
+```{r}
+# color palette: spectral
+refs |> group_by(year) |>
+  mutate(total = n()) |>
+  group_by(file.id, year, pub.year.norm) |>
+  summarise(total,
+            num_per_year = n(),
+            prop_per_year = num_per_year / total) |>
+  ggplot(aes(x = pub.year.norm, y = prop_per_year, fill = file.id)) +
   geom_area() +
   scale_fill_brewer(palette = "Spectral") +
   labs(x = "Years pre- or post-retraction",
-       y = "Total citations",
+       y = "Proportion of total citations",
        fill = "Paper ID")
 
-# color palette: Purple/green
-refs |> group_by(filepath, year, pub.year.norm) |>
-  count() |>
-  ggplot(aes(x = pub.year.norm, y = n, fill = filepath)) +
+# color palette: muted
+refs |> group_by(year) |>
+  mutate(total = n()) |>
+  group_by(file.id, year, pub.year.norm) |>
+  summarise(total,
+            num_per_year = n(),
+            prop_per_year = num_per_year / total) |>
+  ggplot(aes(x = year, y = prop_per_year, fill = file.id)) +
+  geom_area() +
+  scale_fill_manual(values = muted) +
+  labs(x = "Years",
+       y = "Proportion of total citations",
+       fill = "Paper ID")
+```
+
+Area plots, years unstandardized, number of citations standardized:
+```{r}
+# color palette: spectral
+refs |> group_by(file.id, year, pub.year.norm) |>
+  summarise(num_per_year = n()) |>
+  group_by(file.id) |>
+  summarise(year, num_per_year,
+    prop_per_year = num_per_year / sum(num_per_year)) |>
+  ggplot(aes(x = year, y = prop_per_year, fill = file.id)) +
+  geom_area() +
+  scale_fill_brewer(palette = "Spectral") +
+  labs(x = "Year",
+       y = "Proportion of total citations",
+       fill = "Paper ID")
+
+# color palette: green
+refs |> group_by(file.id, year, pub.year.norm) |>
+  summarise(num_per_year = n()) |>
+  group_by(file.id) |>
+  summarise(year, num_per_year,
+    prop_per_year = num_per_year / sum(num_per_year)) |>
+  ggplot(aes(x = year, y = prop_per_year, fill = file.id)) +
   geom_area() +
   scale_fill_brewer(palette = "Greens") +
-  labs(x = "Years pre- or post-retraction",
-       y = "Total citations",
+  labs(x = "Year",
+       y = "Proportion of total citations",
        fill = "Paper ID")
 ```
 
-
-Monthly citation rates:
+NSFH file download numbers:
 
 ```{r}
+downloads <- read_delim(file = "icpsr_nsfh_file_downloads.txt", delim = ',', col_types = "ciii")
+
+# total number downloads
+downloads |> summarise(total_files = sum(downloads$`Data Files`),
+                       total_codebook = sum(downloads$Codebooks),
+                       total_other = sum(downloads$`Other Files`))
+
+# total number after June 2004 (retraction month)
+downloads$year <- str_extract(downloads$Date, "\\d{4}") %>% as.integer()
+downloads |> filter(
+  year > 2004 | 
+  (year == 2004 & str_detect(Date, pattern = "(JUL)|(AUG)|(SEP)|(OCT)|(NOV)|(DEC)"))
+  ) |>
+  summarise(total_files = sum(`Data Files`),
+                       total_codebook = sum(Codebooks),
+                       total_other = sum(`Other Files`))
+
+# total number after June 2004 AND before June 2018 (dataset v3 published)
+downloads |> filter(
+  (year > 2004 & year < 2018) | 
+  ((year == 2004 & str_detect(Date, pattern = "(JUL)|(AUG)|(SEP)|(OCT)|(NOV)|(DEC)")) |
+  (year == 2018 & str_detect(Date, pattern = "(JAN)|(FEB)|(MAR)|(APR)|(MAY)")))
+  ) |>
+  summarise(total_files = sum(`Data Files`),
+                       total_codebook = sum(Codebooks),
+                       total_other = sum(`Other Files`))
 
 ```
+

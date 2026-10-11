@@ -1,4 +1,4 @@
-filepath,title,authors.list,source,pub.date,year,doi,cited.by
+file.id,title,authors.list,source,pub.date,year,doi,cited.by
 ECigUse,"Patterns and trends of dual use of e-cigarettes and cigarettes among US adults, 2015-2018",ASHLEY;ERIKSEN;HUANG;NAYAK;OWUSU;PECHACEK;WEAVER,PREVENTIVE MEDICINE REPORTS,DEC 2019,2019,10.1016/j.pmedr.2019.101009,114
 ECigUse,"Radiologic, Pathologic, Clinical, and Physiologic Findings of Electronic Cigarette or Vaping Product Use-associated Lung Injury (EVALI): Evolving Knowledge and Remaining Questions",CAPORALE;HENRY;KANNE;KLEIN;KLIGERMAN;LARSEN;RAPTIS;SCHIEBLER;TAZELAAR;WEHRLI,RADIOLOGY,MAR 2020,2020,10.1148/radiol.2020192585,103
 ECigUse,Dual use of electronic and conventional cigarettes is associated with higher cardiovascular risk factors in Korean men,CHEONG;KIM;LEE;LEE;PAEK;PARK;PARK;SEO,SCIENTIFIC REPORTS,MAR 27 2020,2020,10.1038/s41598-020-62545-3,87
@@ -120,15 +120,15 @@ MarijuanaUse,Commentary: Adolescent Marijuana Use and Mental Health Amidst a Cha
 MarijuanaUse,Cannabis Use and Its Impact on Mental Health in Youth in Australia and the United States: A Scoping Review,BARAL;CHIMORIYA;HANNA;RANA,EPIDEMIOLOGIA,MAR 2024,2024,10.3390/epidemiologia5010007,6
 MarijuanaUse,I don't think marijuana counts as a drug: Drug & alcohol use amongst South Sudanese youth in Australia,DANTAS;PITTAWAY,JOURNAL OF ETHNICITY IN SUBSTANCE ABUSE,AUG 1 2023,2023,10.1080/15332640.2021.1965932,6
 MarijuanaUse,Early predictors of maturing out of marijuana use among young men,BEARDSLEE;PARDINI;WHITE,ADDICTIVE BEHAVIORS,FEB 2017,2017,10.1016/j.addbeh.2016.09.007,6
-NonmetroRole,Rural location and exposure to minority stress among sexual minorities in the United States,FAHS;FROST;SWANK,PSYCHOLOGY & SEXUALITY,2012,2012,10.1080/19419899.2012.700026,105
-NonmetroRole,"Change in attitudes about employed mothers: Exposure, interests, and gender ideology discrepancies",ELMAN;KROSKA,SOCIAL SCIENCE RESEARCH,JUN 2009,2009,10.1016/j.ssresearch.2008.12.004,95
-NonmetroRole,Family work and relationships: Lessons from families of men whose jobs require travel,HUMBLE;MANOOGIAN;SOLOMON;ZVONKOVIC,FAMILY RELATIONS,JUL 2005,2005,10.1111/j.1741-3729.2005.00327.x,41
-NonmetroRole,"Attitudes towards gender roles and gender role behaviour among urban, rural, and farm populations in Slovenia",ISTENIC,JOURNAL OF COMPARATIVE FAMILY STUDIES,SUM 2007,2007,10.3138/jcfs.38.3.477,18
-NonmetroRole,The intricate geographies of gender ideologies in Germany,DIRKSMEIER,GEOFORUM,AUG 2015,2015,10.1016/j.geoforum.2015.05.022,12
-NonmetroRole,"Gender Effects Across Place: A Multilevel Investigation of Gender, Race/Ethnicity, and Region in Sentencing",HOLLAND;PROHASKA,RACE AND JUSTICE,JAN 2021,2021,10.1177/2153368718767495,10
-NonmetroRole,Sexism in the postcolonial society of Mauritius: The role of metropolisation and communalism,DIRKSMEIER,APPLIED GEOGRAPHY,FEB 2017,2017,10.1016/j.apgeog.2016.12.014,2
-NonmetroRole,"Research note: Multidimensional gender ideologies, rural/urban living and self perceptions of place in a German survey",FLOREAN,JFR-JOURNAL OF FAMILY RESEARCH,2025,2025,10.20377/jfr-1243,0
-NonmetroRole,"Retraction of Nonmetropolitan sex-role ideologies: A longitudinal study (vol 64, pg 44, 1999)",JOHNSON,RURAL SOCIOLOGY,JUN 2004,2004,10.1526/003601104323087624,0
+NonmetroSexRole,Rural location and exposure to minority stress among sexual minorities in the United States,FAHS;FROST;SWANK,PSYCHOLOGY & SEXUALITY,2012,2012,10.1080/19419899.2012.700026,105
+NonmetroSexRole,"Change in attitudes about employed mothers: Exposure, interests, and gender ideology discrepancies",ELMAN;KROSKA,SOCIAL SCIENCE RESEARCH,JUN 2009,2009,10.1016/j.ssresearch.2008.12.004,95
+NonmetroSexRole,Family work and relationships: Lessons from families of men whose jobs require travel,HUMBLE;MANOOGIAN;SOLOMON;ZVONKOVIC,FAMILY RELATIONS,JUL 2005,2005,10.1111/j.1741-3729.2005.00327.x,41
+NonmetroSexRole,"Attitudes towards gender roles and gender role behaviour among urban, rural, and farm populations in Slovenia",ISTENIC,JOURNAL OF COMPARATIVE FAMILY STUDIES,SUM 2007,2007,10.3138/jcfs.38.3.477,18
+NonmetroSexRole,The intricate geographies of gender ideologies in Germany,DIRKSMEIER,GEOFORUM,AUG 2015,2015,10.1016/j.geoforum.2015.05.022,12
+NonmetroSexRole,"Gender Effects Across Place: A Multilevel Investigation of Gender, Race/Ethnicity, and Region in Sentencing",HOLLAND;PROHASKA,RACE AND JUSTICE,JAN 2021,2021,10.1177/2153368718767495,10
+NonmetroSexRole,Sexism in the postcolonial society of Mauritius: The role of metropolisation and communalism,DIRKSMEIER,APPLIED GEOGRAPHY,FEB 2017,2017,10.1016/j.apgeog.2016.12.014,2
+NonmetroSexRole,"Research note: Multidimensional gender ideologies, rural/urban living and self perceptions of place in a German survey",FLOREAN,JFR-JOURNAL OF FAMILY RESEARCH,2025,2025,10.20377/jfr-1243,0
+NonmetroSexRole,"Retraction of Nonmetropolitan sex-role ideologies: A longitudinal study (vol 64, pg 44, 1999)",JOHNSON,RURAL SOCIOLOGY,JUN 2004,2004,10.1526/003601104323087624,0
 SchoolSocialBonds,Schools as Developmental Contexts During Adolescence,ECCLES;ROESER,JOURNAL OF RESEARCH ON ADOLESCENCE,2011,2011,10.1111/j.1532-7795.2010.00725.x,913
 SchoolSocialBonds,"School Climate: a Review of the Construct, Measurement, and Impact on Student Outcomes",DEGOL;WANG,EDUCATIONAL PSYCHOLOGY REVIEW,JUN 2016,2016,10.1007/s10648-015-9319-1,740
 SchoolSocialBonds,Student Engagement: What Is It? Why Does It Matter?,FINN;ZIMMER,HANDBOOK OF RESEARCH ON STUDENT ENGAGEMENT,2012,2012,10.1007/978-1-4614-2018-7_5,614
@@ -227,18 +227,18 @@ SuicideNatDisasters,Retraction: Suicide after natural disasters,ANNEST;CROSBY;DA
 SuicideNatDisasters,Suicidality Risk and (Repeat) Disaster Exposure: Findings From a Nationally Representative Population Survey,DUECKERS;MILLS;PIRKIS;REIFELS;SPITTAL,PSYCHIATRY-INTERPERSONAL AND BIOLOGICAL PROCESSES,2018,2018,10.1080/00332747.2017.1385049,25
 SuicideNatDisasters,Climate change-related non-economic loss and damage in Bangladesh and Japan,CHIBA;PRABHAKAR;SHAW,INTERNATIONAL JOURNAL OF CLIMATE CHANGE STRATEGIES AND MANAGEMENT,2017,2017,10.1108/IJCCSM-05-2016-0065,24
 SuicideNatDisasters,The Role of Religious Beliefs and Institutions in Disaster Management: A Case Study,HA,RELIGIONS,DEC 2015,2015,10.3390/rel6041314,23
-TurningIn,"Social media, sentiment and public opinions: Evidence from #Brexit and #USElection",GORODNICHENKO;PHAM;TALAVERA,EUROPEAN ECONOMIC REVIEW,JUL 2021,2021,10.1016/j.euroecorev.2021.103772,85
-TurningIn,The American Viewer: Political Consequences of Entertainment Media,KIM;PATTERSON,AMERICAN POLITICAL SCIENCE REVIEW,MAY 2025,2025,10.1017/S0003055424000728,4
-TurningIn,How the Trump Administration's Quota Policy Transformed Immigration Judging,BLASINGAME;BOYD;CARLOS;ORNSTEIN,AMERICAN POLITICAL SCIENCE REVIEW,NOV 2024,2024,10.1017/S0003055423001028,3
-TurningIn,From Kamala Harris to Vivek Ramaswamy: the rising and complex prominence of Indian Americans in US electoral politics,SADHWANI,ETHNIC AND RACIAL STUDIES,NA,2025,10.1080/01419870.2025.2503962,1
-TurningIn,The partisanship of American inventors,FEHDER;LU;RAFFIEE;TEODORIDIS,RESEARCH POLICY,SEP 2024,2024,10.1016/j.respol.2024.105034,1
-TurningIn,Spanish Vs. English Language Media Consumption and Latino Political Trust and Efficacy,GERVAIS;PREUHS;WILSON,POLITICAL COMMUNICATION,MAY 3 2024,2024,10.1080/10584609.2024.2305752,1
-TurningIn,Selection Neglect and Political Beliefs,BRUNDAGE;LITTLE;YOU,ANNUAL REVIEW OF POLITICAL SCIENCE,2024,2024,10.1146/annurev-polisci-041322-033325,1
-TurningIn,"Turn on, tune in, turn out: Ethnic radio and immigrants' political engagement",ZONSZEIN,AMERICAN JOURNAL OF POLITICAL SCIENCE,JUL 2025,2025,10.1111/ajps.12911,0
-TurningIn,Ethnic Media and the Mobilization of Identity,LEMOLI,COMPARATIVE POLITICAL STUDIES,APR 2025,2025,10.1177/00104140241252076,0
-TurningIn,Political party offers of representation for minority voters: advertising in Chinese-language newspapers in New Zealand,BARKER;HOYLE;MCMILLAN,COMPARATIVE MIGRATION STUDIES,DEC 4 2023,2023,10.1186/s40878-023-00357-w,0
-TurningIn,Spanish Language Media Consumption and Latino Civic Engagement,GERVAIS;PREUHS;WILSON,POLITICAL RESEARCH QUARTERLY,MAR 2024,2024,10.1177/10659129231209695,0
-TurningIn,"Tuning In, Not Turning Out: Evaluating the Impact of Ethnic Television on Political Participation (Expression of Concern of Vol 63, Pg 808, 2019)",NEWMAN;VELEZ,AMERICAN JOURNAL OF POLITICAL SCIENCE,OCT 2019,2019,10.1111/ajps.12455,0
+TuningIn,"Social media, sentiment and public opinions: Evidence from #Brexit and #USElection",GORODNICHENKO;PHAM;TALAVERA,EUROPEAN ECONOMIC REVIEW,JUL 2021,2021,10.1016/j.euroecorev.2021.103772,85
+TuningIn,The American Viewer: Political Consequences of Entertainment Media,KIM;PATTERSON,AMERICAN POLITICAL SCIENCE REVIEW,MAY 2025,2025,10.1017/S0003055424000728,4
+TuningIn,How the Trump Administration's Quota Policy Transformed Immigration Judging,BLASINGAME;BOYD;CARLOS;ORNSTEIN,AMERICAN POLITICAL SCIENCE REVIEW,NOV 2024,2024,10.1017/S0003055423001028,3
+TuningIn,From Kamala Harris to Vivek Ramaswamy: the rising and complex prominence of Indian Americans in US electoral politics,SADHWANI,ETHNIC AND RACIAL STUDIES,NA,2025,10.1080/01419870.2025.2503962,1
+TuningIn,The partisanship of American inventors,FEHDER;LU;RAFFIEE;TEODORIDIS,RESEARCH POLICY,SEP 2024,2024,10.1016/j.respol.2024.105034,1
+TuningIn,Spanish Vs. English Language Media Consumption and Latino Political Trust and Efficacy,GERVAIS;PREUHS;WILSON,POLITICAL COMMUNICATION,MAY 3 2024,2024,10.1080/10584609.2024.2305752,1
+TuningIn,Selection Neglect and Political Beliefs,BRUNDAGE;LITTLE;YOU,ANNUAL REVIEW OF POLITICAL SCIENCE,2024,2024,10.1146/annurev-polisci-041322-033325,1
+TuningIn,"Turn on, tune in, turn out: Ethnic radio and immigrants' political engagement",ZONSZEIN,AMERICAN JOURNAL OF POLITICAL SCIENCE,JUL 2025,2025,10.1111/ajps.12911,0
+TuningIn,Ethnic Media and the Mobilization of Identity,LEMOLI,COMPARATIVE POLITICAL STUDIES,APR 2025,2025,10.1177/00104140241252076,0
+TuningIn,Political party offers of representation for minority voters: advertising in Chinese-language newspapers in New Zealand,BARKER;HOYLE;MCMILLAN,COMPARATIVE MIGRATION STUDIES,DEC 4 2023,2023,10.1186/s40878-023-00357-w,0
+TuningIn,Spanish Language Media Consumption and Latino Civic Engagement,GERVAIS;PREUHS;WILSON,POLITICAL RESEARCH QUARTERLY,MAR 2024,2024,10.1177/10659129231209695,0
+TuningIn,"Tuning In, Not Turning Out: Evaluating the Impact of Ethnic Television on Political Participation (Expression of Concern of Vol 63, Pg 808, 2019)",NEWMAN;VELEZ,AMERICAN JOURNAL OF POLITICAL SCIENCE,OCT 2019,2019,10.1111/ajps.12455,0
 WorldsApart,"Corporate social responsibility, public policy, and NGO activism in europe and the United States: An institutional-stakeholder perspective",DOH;GUAY,JOURNAL OF MANAGEMENT STUDIES,JAN 2006,2006,10.1111/j.1467-6486.2006.00582.x,704
 WorldsApart,Science knowledge and attitudes across cultures: a meta-analysis,ALLUM;BRUNTON;SMITH;STURGIS;TABOURAZI,PUBLIC UNDERSTANDING OF SCIENCE,JAN 2008,2008,10.1177/0963662506070159,468
 WorldsApart,"Public perceptions about nanotechnology: Risks, benefits and trust",COBB;MACOUBRIE,JOURNAL OF NANOPARTICLE RESEARCH,AUG 2004,2004,10.1007/s11051-004-3394-4,360
@@ -341,7 +341,7 @@ MarijuanaUse,"Prenatal, perinatal, and adolescent exposure to marijuana: Relatio
 MarijuanaUse,Measuring protective behavioral strategies for marijuana use among young adults,HUMMER;NEIGHBORS;PEDERSEN;RINKER;TRAYLOR,JOURNAL OF STUDIES ON ALCOHOL AND DRUGS,NA,2016,10.15288/jsad.2016.77.441,86
 MarijuanaUse,Economic and intangible costs of cannabis consumption in Germany; Ökonomische und intangible kosten des cannabiskonsums in Deutschland,EFFERTZ;LINDER;VERHEYEN,SUCHT,NA,2016,10.1024/0939-5911.a000406,12
 MarijuanaUse,Showdown at the cannabis corral,EISENSTEIN,NATURE,NA,2015,10.1038/525S15a,18
-NonmetroRole,Body image among women with physical disabilities: Internalization of norms and reactions to nonconformity,FANFLIK;MCLORG;TAUB,SOCIOLOGICAL FOCUS,NA,2003,10.1080/00380237.2003.10570722,27
+NonmetroSexRole,Body image among women with physical disabilities: Internalization of norms and reactions to nonconformity,FANFLIK;MCLORG;TAUB,SOCIOLOGICAL FOCUS,NA,2003,10.1080/00380237.2003.10570722,27
 SchoolSocialBonds,"School’s sex-composition, teachers’ accuracy and gender stereotypes: explanations for teachers’ different teachability perceptions of boys and girls",HOUTTE;VAN,SOCIAL PSYCHOLOGY OF EDUCATION,NA,2025,10.1007/s11218-025-10044-6,0
 SchoolSocialBonds,Exploring pathways: How friends' anti-academic behavior contributes to the gender gap in language and math grades,HEK;VAN,RESEARCH IN SOCIAL STRATIFICATION AND MOBILITY,NA,2025,10.1016/j.rssm.2025.101042,1
 SchoolSocialBonds,One way or another: An optimal matching analysis of students' educational pathways and the impact of socioeconomic background and engagement,DEMANET;VANDELANNOTE,BRITISH EDUCATIONAL RESEARCH JOURNAL,NA,2025,10.1002/berj.4077,0
@@ -642,8 +642,8 @@ SuicideNatDisasters,Interventions for acute trauma response,SOLOMON,CURRENT OPIN
 SuicideNatDisasters,On abandoning life when it is least difficult,GRANBERG;WESTERBERG,SOCIAL BIOLOGY,NA,1999,10.1080/19485565.1999.9988993,14
 SuicideNatDisasters,Suicides after natural disasters,SHOAF,NEW ENGLAND JOURNAL OF MEDICINE,NA,1998,10.1056/NEJM199806183382516,3
 SuicideNatDisasters,"Epidemiology, risk factors, intervention, and prevention of adolescent suicide",BURR;ROSEWATER,CURRENT OPINION IN PEDIATRICS,NA,1998,10.1097/00008480-199808000-00002,13
-TurningIn,How Do Immigrant-Origin and Native Voters Consume Political News Media During a National Election Campaign?; Wie konsumieren Wähler mit und ohne familiärer Migrationsgeschichte politische Nachrichtenmedien während eines nationalen Wahlkampfes?,ELIS,POLITISCHE VIERTELJAHRESSCHRIFT,NA,2025,10.1007/s11615-025-00618-6,0
-TurningIn,The consumer citizen,PORTER,NA,NA,2020,10.1093/oso/9780197526781.001.0001,9
+TuningIn,How Do Immigrant-Origin and Native Voters Consume Political News Media During a National Election Campaign?; Wie konsumieren Wähler mit und ohne familiärer Migrationsgeschichte politische Nachrichtenmedien während eines nationalen Wahlkampfes?,ELIS,POLITISCHE VIERTELJAHRESSCHRIFT,NA,2025,10.1007/s11615-025-00618-6,0
+TuningIn,The consumer citizen,PORTER,NA,NA,2020,10.1093/oso/9780197526781.001.0001,9
 WorldsApart,Discursively negotiating AI: A social representation theory approach to LLM-based chatbots,MANGI;PEDELIENTO;WASSLER;WILLIAMS,TECHNOLOGICAL FORECASTING AND SOCIAL CHANGE,NA,2025,10.1016/j.techfore.2025.124352,0
 WorldsApart,"Human dimensions influencing karst landscapes at a World Heritage Site, China",CHEN;CHENG;HE;XU;YU,ECOLOGICAL FRONTIERS,NA,2025,10.1016/j.ecofro.2025.07.010,0
 WorldsApart,"Moral Opposition to Genetically Engineered Food in the United States, France, and Germany",INBAR;ROZIN;SCOTT,ANNALS OF THE NEW YORK ACADEMY OF SCIENCES,NA,2025,10.1111/nyas.70079,0
@@ -1022,8 +1022,8 @@ MarijuanaUse,Marijuana Use and Potential Implications of Marijuana Legalization,
 MarijuanaUse,Negative Life Events and Mental Health Problem: The Importance of Coping Strategy,ARSHAT;HASBULLAH;JUHARI;YAACOB;YUIN,PERTANIKA JOURNAL OF SOCIAL SCIENCE AND HUMANITIES,NA,2019,NA,9
 SuicideNatDisasters,The association between natural disasters and violence: A systematic review of the literature and a call for more epidemiological studies,REZAEIAN,JOURNAL OF RESEARCH IN MEDICAL SCIENCES,NA,2013,NA,60
 SuicideNatDisasters,Traumatic life events and problem solving skills in psychiatric outpatients: Relationships with suicidal behavior,AKOGLU;ESKIN;UYGUR,TURK PSIKIYATRI DERGISI,NA,2006,NA,25
-TurningIn,American Mirage,KIM,AMERICAN MIRAGE: How Reality TV upholds the Myth of Meritocracy,NA,2025,NA,0
-TurningIn,Pictures in Our Head,KIM,AMERICAN MIRAGE: How Reality TV upholds the Myth of Meritocracy,NA,2025,NA,0
+TuningIn,American Mirage,KIM,AMERICAN MIRAGE: How Reality TV upholds the Myth of Meritocracy,NA,2025,NA,0
+TuningIn,Pictures in Our Head,KIM,AMERICAN MIRAGE: How Reality TV upholds the Myth of Meritocracy,NA,2025,NA,0
 WorldsApart,A meta-analysis of genetically modified food valuation studies,JAMAL;KURLANDER;LUSK;ROUCAN;TAULMAN,JOURNAL OF AGRICULTURAL AND RESOURCE ECONOMICS,NA,2005,NA,263
 WorldsApart,European preferences for beef steak attributes,BIERE;FOX;SCHROEDER;TONSOR,JOURNAL OF AGRICULTURAL AND RESOURCE ECONOMICS,NA,2005,NA,94
 ECigUse,Combating the menace of indoor air pollution for sustainability,KUMAR;SINGH,NA,NA,2022,NA,0
@@ -1033,7 +1033,7 @@ HypertensionGuidelines,Randomized Trial of Epidural Injections for Spinal Stenos
 MarijuanaUse,Family background and socio-demographic correlates of cannabis use: A cross-sectional survey of university students in Botswana,AMONE;OLAK;P;TOTENG,African Journal of Drug and Alcohol Studies,NA,2019,NA,2
 MarijuanaUse,Negative life events and mental health problem: The importance of coping strategy,ARSHAT;FAM;HASBULLAH;JUHARI;YAACOB,Pertanika Journal of Social Sciences and Humanities,NA,2019,NA,10
 MarijuanaUse,Legalization and the effect on youth: Articulating a clear and effective marijuana policy,MILLER,NA,NA,2016,NA,0
-NonmetroRole,"Gender, Work, and Harness Racing: Fast Horses and Strong Women in Southwestern Pennsylvania",LARSEN,NA,NA,2014,NA,0
+NonmetroSexRole,"Gender, Work, and Harness Racing: Fast Horses and Strong Women in Southwestern Pennsylvania",LARSEN,NA,NA,2014,NA,0
 SchoolSocialBonds,Bullying and LGBTQ+ Students: A Call to Redefine the Problem,PAYNE;SMITH,NA,NA,2025,NA,0
 SchoolSocialBonds,PUBLIC AND PRIVATE EDUCATION IN AMERICA: Examining the Facts,COBB;GLASS,NA,NA,2021,NA,0
 SchoolSocialBonds,The stewart retractions: A quantitative and qualitative analysis,PICKETT,Econ Journal Watch,NA,2020,NA,12

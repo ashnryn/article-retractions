@@ -20,7 +20,7 @@ merged <- inner_join(
          unnest(c(DOI))),
   y = (retractions %>% 
          filter(!is.na(OriginalPaperDOI)) %>% 
-         select(Author.List, RetractionYear, RetractionDate, OriginalPaperDOI, 
+         select(Author.s.list, Journal, RetractionYear, RetractionDate, OriginalPaperDOI, 
                 RetractionNature, Reason) %>% 
          unnest(c(OriginalPaperDOI))),
   by = join_by(DOI == OriginalPaperDOI)
@@ -40,7 +40,7 @@ merged_fuzzy <- inner_join(
   x = (icpsr_fuzz %>%
          select(Title, Author.s.list, DOI, Year.Published, Date.Published)),
   y = (retractions %>% 
-         select(Title, Author.List, RetractionYear, RetractionDate, OriginalPaperYear, 
+         select(Title, Author.s.list, Journal, RetractionYear, RetractionDate, OriginalPaperYear, 
                 RetractionNature, Reason) %>%
          unnest(Title)),
   by = join_by(Title == Title, Year.Published == OriginalPaperYear),
