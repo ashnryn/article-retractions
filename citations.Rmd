@@ -1,0 +1,405 @@
+---
+title: "Citations of Retracted ICPSR Papers"
+author: "Ashvin Narayan"
+date: "13 October 2025"
+output: pdf_document
+---
+
+## Outline
+
+This document includes code used to perform analysis of citation reports pulled from Web of Science and Scopus (Elsevier) on each of the retracted papers we identified. This includes:
+
+* Some data cleaning and reformatting (specifically on the `file.id` variable),
+* Computing counts and proportions of citations by year, as well as pre- and post-retraction,
+* Identifying citations which are missing data or otherwise cannot be classified as pre- or post-retraction,
+* Computing the total number of downloads of the data files for the National Survey of Families and Households (Bumpass & Sweet, 2018),
+* Generating visualizations of citation counts and proportions over time, relative to when the cited papers were retracted.
+
+## Setup 
+
+Reads in data output by `Preprocessing_citations.csv` (citation reports from WOS and Scopus, merged to remove duplicates).
+
+```{r setup, echo = TRUE, message = FALSE}
+library(tidyverse)
+library(parallel)
+library(lubridate)
+library(grid)
+
+knitr::opts_chunk$set(echo = TRUE, message = FALSE)
+# setwd(...)
+
+# load data
+merged <- read_csv("merged.csv")
+refs <- read.csv("citations/refs_merged.csv", row.names = NULL)
+```
+
+## Modify `file.id` column
+
+Initially, file names were used as identifiers. This code block modifies the `file.id` values in `refs.csv` to use the [Author Name (Year)] format used in the text of the paper.
+
+```{r id-col}
+# add file.id to merged
+merged <- merged |> mutate(file.id = c(
+  "Gaskell et al. (1999)",
+  "Johnson (1999)",
+  "Stewart (2003)",
+  "Krug et al. (1998)",
+  "Bhatta & Glantz (2019)",
+  "Boateng & Howley (2020)",
+  "Bechtold et al. (2015)",
+  "Velez & Newman (2019)",
+  "Bertoia et al. (2011)"
+), .before = Title)
+
+# modify file.id variable in refs
+ref_names = c("WorldsApart" = "Gaskell et al. (1999)",
+              "NonmetroSexRole" = "Johnson (1999)",
+              "SchoolSocialBonds" = "Stewart (2003)",
+              "SuicideNatDisasters" = "Krug et al. (1998)",
+              "ECigUse" = "Bhatta & Glantz (2019)",
+              "HowDidTheyDecide" = "Boateng & Howley (2020)",
+              "MarijuanaUse" = "Bechtold et al. (2015)",
+              "TuningIn" = "Velez & Newman (2019)",
+              "HypertensionGuidelines" = "Bertoia et al. (2011)")
+
+refs <- refs |> mutate(file.id = ref_names[refs$file.id], .before = title)
+
+# add retraction dates, years to refs
+refs <- refs |> 
+  merge(merged[, c("file.id", "RetractionDate", "RetractionYear")],
+        by = "file.id", all = TRUE)
+names(refs)[9:10] <- c("ret.date", "ret.year")
+
+# number of citations per paper
+refs |> group_by(file.id) |> count()
+```
+
+## Plots of citations by year (retraction year in red)
+
+Initial visualization - not used in the paper.
+
+```{r line-graphs}
+# get the number of citations per paper by year
+refsbyyear <- refs |> group_by(file.id, year, ret.year) |>
+  summarise(num_citations = n())
+
+(head(refsbyyear, 5)) # glimpse
+
+# plot citations by year
+refsbyyear |> 
+  group_by(file.id) |>
+  ggplot(aes(x = year, y = num_citations)) +
+    geom_line() +
+    geom_vline(aes(xintercept = ret.year), colour = "red") +
+    xlim(1990, 2030) +
+    ylim(0, 50) +
+    facet_wrap(~file.id)
+
+```
+
+## Citations pre- and post-publication
+
+We wanted to see whether the number of citations to the identified papers consistently reduced after retraction, as well as how quickly citations fell off.
+
+```{r pre-post-retr}
+refsbyyear |> 
+  group_by(file.id, year <= ret.year) |>
+  count()
+
+## flag whether a retracted article was cited the same year it was retracted
+refs <- refs |> mutate(ref.same.year = (year == ret.year))
+
+# total that cite papers retracted during the publication year
+refs |> group_by(ref.same.year) |> summarise(n())
+
+# total published in retraction year that have provided publication date
+refs |> filter(ref.same.year == TRUE) |> 
+  group_by(!is.na(pub.date)) |> summarise(n())
+```
+
+## Manually retrieving publication dates
+
+In cases where the citation reports did not provide a publication date, we attempted to retrieve publication data manually from publisher websites. This code block exports data for the subset of citing papers that were published in the same year as the cited paper's retraction (commented out so it doesn't overwrite manual changes to the file).
+
+Searched for publication dates on WOS and Scopus. Could typically find data on WOS directly, on Scopus, viewed article page on the publisher's website or on Proquest/SagePub/EBSCOHost through the UM library.
+
+```{r export-refs}
+# setwd(...)
+
+# refs |> filter(ref.same.year == TRUE) |>
+#   select(title, authors.list, year, pub.date, doi) |>
+#   write.csv(file = "refs_same_year.csv")
+```
+
+We then read the data back in, after the file has been manually edited. After parsing manual inputs and reformatting as date objects, we compare the manually retrieved publication dates to the cited papers' retraction dates. Where only a publication month was provided, the first of the month is used.
+
+```{r parse-inputs}
+# read edited file into new df
+refs_manual <- read.csv("refs_same_year_final.csv")
+
+month.names <- c(
+  'JAN' = 1,
+  'FEB' = 2,
+  'MAR' = 3,
+  'APR' = 4,
+  'MAY' = 5,
+  'JUN' = 6,
+  'JUL' = 7,
+  'AUG' = 8,
+  'SEP' = 9,
+  'OCT' = 10,
+  'NOV' = 11,
+  'DEC' = 12
+)
+
+get.date <- function(datestr) {
+  # split into vector of (MONTH, [DAY], YEAR)
+  datevec = str_split(datestr, pattern = '\\s') |> unlist()
+  
+  # convert year, month to numeric
+  # check for date, if yes, convert to numeric
+  year = datevec[length(datevec)]
+  month = month.names[datevec[1]] |> unname()
+  day = ifelse(length(datevec) > 2, datevec[2], NA)
+  
+  return(c(year, month, day))
+}
+
+refs$pub.year = numeric(nrow(refs))
+refs$pub.month = numeric(nrow(refs))
+refs$pub.day = numeric(nrow(refs))
+
+for (r in 1:nrow(refs)) {
+  # if pub.date data is provided, use get.date function
+  if (!is.na(refs$pub.date[r])) {
+    datevec = get.date(refs$pub.date[r])
+    refs$pub.year[r] = ifelse(refs$year[r] == datevec[1],
+                              refs$year[r],
+                              datevec[1])
+    refs$pub.month[r] = datevec[2]
+    refs$pub.day[r] = datevec[3]
+  }
+  # if pub.date is not provided, use manually pulled data if available
+  else {
+    # check if doi is available
+    if (!is.na(refs$doi[r])) {
+      ix = which(refs$doi[r] == refs_manual$doi)
+    }
+    # else compare titles, publication years for match
+    else {
+      ix = which((refs$title[r] == refs_manual$title) &
+                   (refs$year[r] == refs_manual$year))
+    }
+    
+    # check whether replacement exists
+    if (length(ix) == 0) {
+      # if not, re-use refs$year, insert NAs for month/day
+      refs$pub.year[r] = refs$year[r]
+      refs$pub.month[r] = NA
+      refs$pub.day[r] = NA
+    }
+    # if so, replace
+    else {
+      refs$pub.year[r] = refs_manual$pub.year.manual[ix]
+      refs$pub.month[r] = refs_manual$pub.month.manual[ix]
+      refs$pub.day[r] = refs_manual$pub.date.manual[ix]
+    }
+  }
+}
+```
+
+We want to check how many citations cannot be categorized as pre- or post-retraction.
+
+```{r check-edges}
+# add retraction months to refs
+refs <- refs |> mutate(
+  ret.month = mdy_hm(ret.date) %>% month(),
+  .after = ret.year
+)
+
+# add retraction date specifically to refs
+refs <- refs |> mutate(
+  ret.day = mdy_hm(ret.date) %>% mday(),
+  .after = ret.month
+)
+
+# number citing papers published during the retraction month
+refs |> group_by(same_month = ((year == ret.year) & (pub.month == ret.month))) |> 
+  summarise(n = n())
+
+# number citing papers published on the retraction day
+refs |> group_by(same_date = (year == ret.year) & 
+                   (pub.month == ret.month) & 
+                   (pub.day == ret.day)) |>
+  summarise(n = n())
+```
+
+There were only three citing papers published in the retraction year for which no publication month could be obtained (1 publication citing "Suicide after natural disasters...", 2 citing "Worlds Apart? ..."). There were five additional citing papers published in the retraction year for which no exact publication date could be obtained.
+
+## NSFH File Downloads
+
+Based on retraction notices and other documentation associated with the retracted papers, we identified only one study, "Nonmetropolitan sex-role ideologies: A longitudinal study" (Johnson, 1999) as having been retracted due to issues in the original data. The data used was from the National Survey of Families and Households, Wave 2: 1992-1994. The following code totals the number of times the NSFH data files have been downloaded from ICPSR.
+
+```{r nsfh-downloads}
+downloads <- read_delim(file = "icpsr_nsfh_file_downloads.txt", 
+                        delim = ',', col_types = "ciii")
+
+# total number downloads
+downloads |> summarise(total_files = sum(downloads$`Data Files`),
+                       total_codebook = sum(downloads$Codebooks),
+                       total_other = sum(downloads$`Other Files`))
+
+# total number after June 2004 (retraction month)
+downloads$year <- str_extract(downloads$Date, "\\d{4}") %>% as.integer()
+downloads |> filter(
+  year > 2004 | 
+  (year == 2004 & str_detect(Date, pattern = "(JUL)|(AUG)|(SEP)|(OCT)|(NOV)|(DEC)"))
+  ) |>
+  summarise(total_files = sum(`Data Files`),
+                       total_codebook = sum(Codebooks),
+                       total_other = sum(`Other Files`))
+
+# total number after June 2004 AND before June 2018 (dataset v3 published)
+downloads |> filter(
+  (year > 2004 & year < 2018) | 
+  ((year == 2004 & str_detect(Date, pattern = "(JUL)|(AUG)|(SEP)|(OCT)|(NOV)|(DEC)")) |
+  (year == 2018 & str_detect(Date, pattern = "(JAN)|(FEB)|(MAR)|(APR)|(MAY)")))
+  ) |>
+  summarise(total_files = sum(`Data Files`),
+                       total_codebook = sum(Codebooks),
+                       total_other = sum(`Other Files`))
+
+```
+
+## Data Visualizations
+
+### Bar graph - number and proportion of citations before and after retraction
+
+```{r bar-chart}
+# Normalize publication year against retraction year
+refs <- refs |> mutate(pub.year.norm = year - ret.year)
+
+# color palette - Paul Tol's "Muted"
+muted <- c("#332288", "#88ccee", "#44aa99","#117733","#999933","#ddcc77",
+           "#cc6677", "#882255", "#aa4499", "#dddddd")
+
+refs |> group_by(file.id, ((year < ret.year) | 
+                             (ref.same.year & (pub.month < ret.month)))) |> 
+  count()
+
+# visualise
+refs |> select(file.id, year, ret.year, pub.month, ret.month, ref.same.year) |>
+  filter(!ref.same.year | !is.na(pub.month)) |>
+  mutate(after.ret = ((year > ret.year) | (ref.same.year & (pub.month > ret.month)))) |>
+  group_by(file.id, after.ret) |>
+  summarise(n = n()) |>
+  group_by(file.id) |>
+  mutate(freq = n / sum(n)) |>
+  ggplot(aes(x = file.id, y = n, fill = after.ret)) +
+    geom_col(width = 0.8, position = "dodge") +
+    geom_text(aes(label = round(freq, 2)), size = 3, 
+              vjust = -0.3, position = position_dodge(1)) +
+    labs(x = "Publication", y = "Number of Citations", fill = "") +
+    scale_fill_manual(values = muted[c(2, 8)], 
+                      labels = c("Before Remedy", "After Remedy")) +
+    theme_linedraw() +
+    theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1))
+```
+
+### Area chart (not used) - number of citations by year, normalized
+
+```{r area-chart}
+refs |> group_by(file.id, year, pub.year.norm) |>
+  count() |>
+  ggplot(aes(x = pub.year.norm, y = n, fill = file.id)) +
+  geom_area() +
+  scale_fill_manual(values = muted) +
+  theme_linedraw() +
+  labs(x = "Years pre- or post-retraction",
+       y = "Total citations",
+       fill = "Publication")
+```
+
+### Area chart (not used) - proportion of citations by year
+
+```{r area-chart-2, warning = FALSE}
+# color palette: green
+refs |> group_by(file.id, year, pub.year.norm) |>
+  summarise(num_per_year = n()) |>
+  group_by(file.id) |>
+  summarise(year, num_per_year,
+    prop_per_year = num_per_year / sum(num_per_year)) |>
+  ggplot(aes(x = year, y = prop_per_year, fill = file.id)) +
+  geom_area() +
+  scale_fill_manual(values = muted) +
+  labs(x = "Year",
+       y = "Proportion of total citations",
+       fill = "Paper ID")
+```
+
+### Bubble plot - Number and proportion of citations by year (normalized)
+
+```{r bubble-plot, warning = FALSE}
+library(cowplot)
+library(patchwork)
+
+# standardize against total number of citations
+bpdata <- refs |> group_by(file.id, year, pub.year.norm) |>
+  summarise(num_per_year = n()) |>
+  group_by(file.id) |>
+  summarise(year, pub.year.norm, num_per_year,
+    prop_per_year = num_per_year / sum(num_per_year))
+
+# plot w/o legends
+bplot <- ggplot(bpdata, aes(x = pub.year.norm, y = num_per_year, 
+                            colour = file.id,  size = prop_per_year)) +
+    geom_point(alpha = 0.8) +
+    labs(x = "Years pre- or post-remedy", y = "Number of citations") +
+    scale_color_manual(values = muted) +
+    scale_size(breaks = c(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7), 
+               limits = c(0.001, 0.75), range = c(0.25, 10)) +
+    theme_minimal() +
+    theme(legend.position = "none",
+          plot.margin = unit(c(0.1, 0.1, 0.1, 0.1), "cm"))
+
+# plot w/ size only
+splot <- ggplot(bpdata, aes(x = pub.year.norm, y = num_per_year, 
+                            size = prop_per_year)) +
+  labs(size = "Proportion of citations") +
+  geom_point(alpha = 0.8) +
+  scale_size(breaks = c(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7), 
+               limits = c(0.001, 0.75), range = c(0.25, 10)) +
+  theme_minimal() +
+  theme(legend.position = "top",
+        legend.text.position = "bottom",
+        legend.key.size = unit(0.4, "cm")) +
+  guides(size = guide_legend(nrow = 1))
+
+# plot w/ colour only
+cplot <- ggplot(bpdata, aes(x = pub.year.norm, y = num_per_year, 
+                            colour = file.id)) +
+  geom_point(alpha = 0.8) +
+  labs(colour = "Publication") +
+  scale_color_manual(values = muted) +
+  theme_minimal() +
+  theme(legend.key.size = unit(0.5, "cm"))
+
+# extract legends
+leg_size <- get_legend(splot)
+leg_col <- get_legend(cplot)
+
+# blank grid
+empty_plot <- plot_spacer() + theme_void()
+
+# arrange vertical
+bplot_leg_size <- plot_grid(leg_size, bplot, empty_plot, 
+                            rel_heights = c(0.15, 1, 0), nrow = 3)
+
+# arrange horizontal
+bplot_final <- plot_grid(bplot_leg_size, leg_col, 
+                         rel_widths = c(1, 0.3), ncol = 2)
+
+# draw em
+bplot_final
+```
+

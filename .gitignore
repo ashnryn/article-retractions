@@ -49,5 +49,5 @@ po/*~
 rsconnect/
 
 *.DS_Store
-icpsr_nsfh_file_downloads.txt
 *.numbers
+*.log
