@@ -5,6 +5,18 @@ date: "26 September 2025"
 output: pdf_document
 ---
 
+## Outline
+
+This document includes code used to perform exploratory analysis of the ICPSR Bibliography of Data-Related Literature and the Retraction Watch Database. This includes:
+
+* Some data cleaning and reformatting (specifically on the `file.id` variable),
+* Computing counts and proportions of citations by year, as well as pre- and post-retraction,
+* Identifying citations which are missing data or otherwise cannot be classified as pre- or post-retraction,
+* Computing the total number of downloads of the data files for the National Survey of Families and Households (Bumpass & Sweet, 2018),
+* Generating visualizations of citation counts and proportions over time, relative to when the cited papers were retracted.
+
+## Setup
+
 ```{r setup, include = FALSE, warning = FALSE}
 knitr::opts_chunk$set(echo = TRUE, message = FALSE)
 library(tidyverse)

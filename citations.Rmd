@@ -23,14 +23,16 @@ Reads in data output by `Preprocessing_citations.csv` (citation reports from WOS
 library(tidyverse)
 library(parallel)
 library(lubridate)
-library(grid)
+library(viridis)
+library(cowplot)
+library(patchwork)
 
 knitr::opts_chunk$set(echo = TRUE, message = FALSE)
 # setwd(...)
 
 # load data
-merged <- read_csv("merged.csv")
-refs <- read.csv("citations/refs_merged.csv", row.names = NULL)
+merged <- read_csv("data/merged.csv")
+refs <- read.csv("data/citations/refs_merged.csv", row.names = NULL)
 ```
 
 ## Modify `file.id` column
@@ -40,27 +42,27 @@ Initially, file names were used as identifiers. This code block modifies the `fi
 ```{r id-col}
 # add file.id to merged
 merged <- merged |> mutate(file.id = c(
-  "Gaskell et al. (1999)",
-  "Johnson (1999)",
-  "Stewart (2003)",
-  "Krug et al. (1998)",
-  "Bhatta & Glantz (2019)",
-  "Boateng & Howley (2020)",
-  "Bechtold et al. (2015)",
-  "Velez & Newman (2019)",
-  "Bertoia et al. (2011)"
+  "P1",
+  "P2",
+  "P3",
+  "P4",
+  "P5",
+  "P6",
+  "P7",
+  "P8",
+  "P9"
 ), .before = Title)
 
 # modify file.id variable in refs
-ref_names = c("WorldsApart" = "Gaskell et al. (1999)",
-              "NonmetroSexRole" = "Johnson (1999)",
-              "SchoolSocialBonds" = "Stewart (2003)",
-              "SuicideNatDisasters" = "Krug et al. (1998)",
-              "ECigUse" = "Bhatta & Glantz (2019)",
-              "HowDidTheyDecide" = "Boateng & Howley (2020)",
-              "MarijuanaUse" = "Bechtold et al. (2015)",
-              "TuningIn" = "Velez & Newman (2019)",
-              "HypertensionGuidelines" = "Bertoia et al. (2011)")
+ref_names = c("WorldsApart" = "P1",
+              "NonmetroSexRole" = "P2",
+              "SchoolSocialBonds" = "P3",
+              "SuicideNatDisasters" = "P4",
+              "ECigUse" = "P5",
+              "HowDidTheyDecide" = "P6",
+              "MarijuanaUse" = "P7",
+              "TuningIn" = "P8",
+              "HypertensionGuidelines" = "P9")
 
 refs <- refs |> mutate(file.id = ref_names[refs$file.id], .before = title)
 
@@ -135,7 +137,7 @@ We then read the data back in, after the file has been manually edited. After pa
 
 ```{r parse-inputs}
 # read edited file into new df
-refs_manual <- read.csv("refs_same_year_final.csv")
+refs_manual <- read.csv("data/refs_same_year_final.csv")
 
 month.names <- c(
   'JAN' = 1,
@@ -279,10 +281,6 @@ downloads |> filter(
 # Normalize publication year against retraction year
 refs <- refs |> mutate(pub.year.norm = year - ret.year)
 
-# color palette - Paul Tol's "Muted"
-muted <- c("#332288", "#88ccee", "#44aa99","#117733","#999933","#ddcc77",
-           "#cc6677", "#882255", "#aa4499", "#dddddd")
-
 refs |> group_by(file.id, ((year < ret.year) | 
                              (ref.same.year & (pub.month < ret.month)))) |> 
   count()
@@ -298,12 +296,11 @@ refs |> select(file.id, year, ret.year, pub.month, ret.month, ref.same.year) |>
   ggplot(aes(x = file.id, y = n, fill = after.ret)) +
     geom_col(width = 0.8, position = "dodge") +
     geom_text(aes(label = round(freq, 2)), size = 3, 
-              vjust = -0.3, position = position_dodge(1)) +
+              vjust = -0.3, position = position_dodge(0.8)) +
     labs(x = "Publication", y = "Number of Citations", fill = "") +
-    scale_fill_manual(values = muted[c(2, 8)], 
-                      labels = c("Before Remedy", "After Remedy")) +
-    theme_linedraw() +
-    theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1))
+    scale_fill_viridis(discrete = TRUE, option = "turbo", begin = 0.25, 
+                       end = 0.95, labels = c("Before Remedy", "After Remedy")) +
+    theme_linedraw()
 ```
 
 ### Area chart (not used) - number of citations by year, normalized
@@ -313,7 +310,7 @@ refs |> group_by(file.id, year, pub.year.norm) |>
   count() |>
   ggplot(aes(x = pub.year.norm, y = n, fill = file.id)) +
   geom_area() +
-  scale_fill_manual(values = muted) +
+  scale_fill_viridis(discrete = TRUE, option = "turbo") +
   theme_linedraw() +
   labs(x = "Years pre- or post-retraction",
        y = "Total citations",
@@ -323,7 +320,6 @@ refs |> group_by(file.id, year, pub.year.norm) |>
 ### Area chart (not used) - proportion of citations by year
 
 ```{r area-chart-2, warning = FALSE}
-# color palette: green
 refs |> group_by(file.id, year, pub.year.norm) |>
   summarise(num_per_year = n()) |>
   group_by(file.id) |>
@@ -331,7 +327,7 @@ refs |> group_by(file.id, year, pub.year.norm) |>
     prop_per_year = num_per_year / sum(num_per_year)) |>
   ggplot(aes(x = year, y = prop_per_year, fill = file.id)) +
   geom_area() +
-  scale_fill_manual(values = muted) +
+  scale_fill_viridis(discrete = TRUE, option = "turbo") +
   labs(x = "Year",
        y = "Proportion of total citations",
        fill = "Paper ID")
@@ -340,9 +336,6 @@ refs |> group_by(file.id, year, pub.year.norm) |>
 ### Bubble plot - Number and proportion of citations by year (normalized)
 
 ```{r bubble-plot, warning = FALSE}
-library(cowplot)
-library(patchwork)
-
 # standardize against total number of citations
 bpdata <- refs |> group_by(file.id, year, pub.year.norm) |>
   summarise(num_per_year = n()) |>
@@ -355,7 +348,7 @@ bplot <- ggplot(bpdata, aes(x = pub.year.norm, y = num_per_year,
                             colour = file.id,  size = prop_per_year)) +
     geom_point(alpha = 0.8) +
     labs(x = "Years pre- or post-remedy", y = "Number of citations") +
-    scale_color_manual(values = muted) +
+    scale_color_viridis(discrete = TRUE, option = "turbo") +
     scale_size(breaks = c(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7), 
                limits = c(0.001, 0.75), range = c(0.25, 10)) +
     theme_minimal() +
@@ -378,9 +371,9 @@ splot <- ggplot(bpdata, aes(x = pub.year.norm, y = num_per_year,
 # plot w/ colour only
 cplot <- ggplot(bpdata, aes(x = pub.year.norm, y = num_per_year, 
                             colour = file.id)) +
-  geom_point(alpha = 0.8) +
+  geom_point() +
   labs(colour = "Publication") +
-  scale_color_manual(values = muted) +
+  scale_color_viridis(discrete = TRUE, option = "turbo") +
   theme_minimal() +
   theme(legend.key.size = unit(0.5, "cm"))
 

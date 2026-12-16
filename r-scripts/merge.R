@@ -6,11 +6,12 @@ library(tidyverse)
 library(ggplot2)
 library(lubridate)
 
-# setwd(...)
+## MODIFY TO WORKING DIRECTORY
+dirpath = "/Users/ashvin/Desktop/article-retractions/article-retractions/"
 
 # load data
-icpsr <- read_csv("icpsr/icpsr_final.csv")
-retractions <- read_csv("retraction-watch/rw_final.csv")
+icpsr <- read_csv(paste0(dirpath, "data/icpsr/icpsr_final.csv"))
+retractions <- read_csv(paste0(dirpath, "data/retraction-watch/rw_final.csv"))
 
 # Initial brief attempt at a merge
 merged <- inner_join(

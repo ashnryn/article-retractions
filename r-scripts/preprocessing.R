@@ -6,7 +6,8 @@ library(tidyverse)
 library(sjmisc)
 library(parallel)
 
-# setwd(...) set working directory to project folder
+## MODIFY TO WORKING DIRECTORY
+dirpath = "/Users/ashvin/Desktop/article-retractions/article-retractions/"
 
 # for mclapply
 options(mc.cores = parallel::detectCores())
