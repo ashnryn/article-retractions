@@ -23,15 +23,10 @@ library(tidyverse)
 library(ggplot2)
 library(lubridate)
 
-# read in data
-icpsr = data.frame(read.csv(
-  "https://raw.githubusercontent.com/ashnryn/article-retractions/refs/heads/main/icpsr/icpsr_bib.csv", 
-  na.strings = ""
-  ))
-retractions = data.frame(read.csv(
-  "https://raw.githubusercontent.com/ashnryn/article-retractions/refs/heads/main/retraction-watch/retraction_watch.csv",
-  na.strings = c("", "unavailable")
-  ))
+# read in data (original, not 'final' data files)
+icpsr = data.frame(read.csv("data/icpsr/icpsr_bib.csv", na.strings = ""))
+retractions = data.frame(read.csv("data/retraction-watch/retraction_watch.csv",
+                                  na.strings = c("", "unavailable")))
 ```
 
 ### DOIs
@@ -40,19 +35,13 @@ retractions = data.frame(read.csv(
 # Any duplicate DOIs in ICPSR data?
 (length(unique(icpsr$DOI)) != length(icpsr$DOI))
 
-# When we exclude NAs?
+# When we exclude missing values?
 icpsr |> 
   drop_na(DOI) |>
   add_count(DOI) |> 
   filter(n > 1) |>
   nrow()
-
-# what number/proportion have DOIs?
-sum(!is.na(icpsr$DOI))
-mean(!is.na(icpsr$DOI))
 ```
-
-Only "duplicate" DOIs in ICPSR dataset are NA values.
 
 ```{r dois-2}
 # Duplicate DOIs in retractions (excluding NAs)?
@@ -72,10 +61,15 @@ mean(!is.na(retractions$OriginalPaperDOI))
 Retraction Watch database contains 'duplicate' DOIs - if a paper was corrected then retracted, there are separate entries for the correction and the retraction, both of which have the same `OriginalPaperDOI` variable.
 
 ```{r dois-3}
-# What proportion of entries in each table have DOIs (ICPSR, Retraction Watch)
-c(length(icpsr$DOI[which(!is.na(icpsr$DOI))]) / length(icpsr$DOI),
-  length(retractions$OriginalPaperDOI[which(!is.na(retractions$OriginalPaperDOI))]) /
-    length(retractions$OriginalPaperDOI))
+# What number, proportion of entries in each table have DOIs (ICPSR, Retraction Watch)
+
+matrix(
+  data = c(sum(!is.na(icpsr$DOI)), sum(!is.na(retractions$OriginalPaperDOI)),
+           mean(!is.na(icpsr$DOI)), mean(!is.na(retractions$OriginalPaperDOI))),
+  ncol = 2,
+  byrow = TRUE,
+  dimnames = list(c("ICPSR", "Retraction Watch"), c("Total", "Proportion"))
+) |> knitr::kable(digits = 3)
 ```
 
 ### Retraction Watch - Retraction Reasons
@@ -91,10 +85,10 @@ retractions |>
 ### RIS Types
 
 ```{r icpsr-ris-type}
-# Article type found in 'RIS.Type' column, not 'Article.Type'/'Type.of.Work'
+# Article type found in 'RIS.Type' column, not 'Type.of.Work'
 # For entries without DOIs in ICPSR, what type of materials are they?
 
-# 'RIS.Type' unavailable any ICPSR entries?
+# 'RIS.Type' unavailable in how many ICPSR entries?
 any(is.na(icpsr$RIS.Type))
 
 # How many entries associated with each type of work?
@@ -107,11 +101,9 @@ icpsr |>
 ```
 
 ```{r rw-article-types}
-# 'ArticleType' available for what proportion of RW entries?
-retractions |>
-  select(Record.ID, ArticleType) |>
-  drop_na(ArticleType) |>
-  nrow() / nrow(retractions)
+# 'ArticleType' available for what number/proportion of RW entries?
+sum(!is.na(retractions$ArticleType)) # number
+mean(!is.na(retractions$ArticleType)) # proportion
 
 # How many entries associated with each type of work in RW?
 retractions |>
@@ -132,18 +124,14 @@ retractions |>
 
 # Secondary.Title includes publication name if entry is 
 # a journal/newspaper
-icpsr |>
-  select(Reference.ID, Secondary.Title) |>
-  drop_na(Secondary.Title) |>
-  nrow() / nrow(icpsr)
+sum(!is.na(icpsr$Secondary.Title))
+mean(!is.na(icpsr$Secondary.Title))
 
 # Now looking at Publisher - contains info on gov't
 # bureaus etc responsible for the publication
 # Approx equivalent to 'Institution' in RW data?
-icpsr |>
-  select(Reference.ID, Publisher) |>
-  drop_na(Publisher) |>
-  nrow() / nrow(icpsr)
+sum(!is.na(icpsr$Publisher))
+mean(!is.na(icpsr$Publisher))
 ```
 
 ```{r publishers-2}
@@ -152,16 +140,14 @@ icpsr |>
 # Secondary.Title
 icpsr |> 
   filter(is.na(DOI)) |>
-  select(Reference.ID, Secondary.Title) |>
-  drop_na(Secondary.Title) |>
-  nrow() / nrow(filter(icpsr, is.na(DOI)))
+  summarise(n = sum(!is.na(Secondary.Title)),
+            prop = mean(!is.na(Secondary.Title)))
 
 # Publisher
 icpsr |> 
   filter(is.na(DOI)) |>
-  select(Reference.ID, Publisher) |>
-  drop_na(Publisher) |>
-  nrow() / nrow(filter(icpsr, is.na(DOI)))
+  summarise(n = sum(!is.na(Secondary.Title)),
+            prop = mean(!is.na(Secondary.Title)))
 ```
 
 ```{r publishers-3}
@@ -190,9 +176,8 @@ icpsr |>
 # Secondary.Title includes publication name if entry is 
 # a journal/newspaper
 retractions |>
-  select(Record.ID, Journal) |>
-  drop_na(Journal) |>
-  nrow() / nrow(retractions)
+  summarise(n = sum(!is.na(Journal)),
+            prop = mean(!is.na(Journal)))
 
 # All entries list a 'Journal' - column just holds the source
 # of the article (incl. journals, books, serials, etc)
@@ -210,33 +195,29 @@ retractions |>
 ### Publication/Retraction Dates
 
 ```{r year-1}
-# do all entries in icpsr have publication date info?
+# What number/proportion of entries in ICPSR have publication date info?
 icpsr |> summarise(
   n = sum(!is.na(Date.Published)), 
   prop = mean(!is.na(Date.Published))
 )
 
-# in retraction watch?
+# ...in Retraction Watch?
 retractions |> summarise(
-  n = is.na(OriginalPaperDate) %>% sum(), 
-  prop = is.na(OriginalPaperDate) %>% mean()
+  n = sum(!is.na(OriginalPaperDate)), 
+  prop = mean(!is.na(OriginalPaperDate))
 )
 
-# what about icpsr publication year?
+# What number/proportion of entries in ICPSR have a publication year?
 icpsr |> summarise(
   n = sum(!is.na(Year.Published)), 
   prop = mean(!is.na(Year.Published))
 )
 
-# RW retraction date?
+# What number/proportion of entries in RW have a retraction date?
 retractions |> summarise(
-  n = is.na(RetractionDate) %>% sum(), 
-  prop = is.na(RetractionDate) %>% mean()
+  n = sum(!is.na(RetractionDate)), 
+  prop = mean(!is.na(RetractionDate))
 )
 ```
 
 No Year.Published equivalent for Retraction Watch, but all RW entries have OriginalPaperDate data, so publication year can be derived from that.
-
-
-
-
