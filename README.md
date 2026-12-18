@@ -42,12 +42,14 @@ appropriate location.**
 
 There are three RMarkdown files, `exploratory.Rmd`, `merge.Rmd`, and `citations.Rmd`. Knitted PDFs of these files 
 are also available. `exploratory.Rmd` was used for evaluating missing data and computing initial descriptive 
-statistics of the ICPSR and Retraction Watch data. `merge.Rmd` contains the code for merging the cleaned ICPSR and 
-Retraction Watch datasets (`data/icpsr/icpsr_final.csv` and `data/retraction-watch/rw_final.csv`) - the merged 
-dataset is written to `data/merged.csv`. `citations.Rmd` computes descriptive statistics and generates visualizations 
-for the `refs_merged.csv` data (merged Web of Science and Scopus citation reports for each of the remedied papers in 
-`merged.csv`). More detailed outlines regarding the computations performed in each RMarkdown file are available at 
-the head of each file, under the **Outline** section.
+statistics of the ICPSR and Retraction Watch data, informing the data cleaning/preprocessing performed in 
+`Preprocessing.R`. `merge.Rmd` contains the code for merging the cleaned ICPSR and Retraction Watch datasets 
+(`data/icpsr/icpsr_final.csv` and `data/retraction-watch/rw_final.csv`) - the merged dataset is written to `data/merged.csv`. 
+
+`citations.Rmd` computes descriptive statistics and generates visualizations for the `refs_merged.csv` data (merged 
+Web of Science and Scopus citation reports for each of the remedied papers in `merged.csv`). More detailed outlines 
+regarding the computations performed in each RMarkdown file are available at the head of each file, under the 
+**Outline** section.
 
 
 
