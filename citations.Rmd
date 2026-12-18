@@ -128,16 +128,16 @@ Searched for publication dates on WOS and Scopus. Could typically find data on W
 ```{r export-refs}
 # setwd(...)
 
-# refs |> filter(ref.same.year == TRUE) |>
-#   select(title, authors.list, year, pub.date, doi) |>
-#   write.csv(file = "refs_same_year.csv")
+refs |> filter(ref.same.year == TRUE) |>
+  select(title, authors.list, year, pub.date, doi) |>
+  write.csv(file = "data/citations/refs_same_year.csv")
 ```
 
 We then read the data back in, after the file has been manually edited. After parsing manual inputs and reformatting as date objects, we compare the manually retrieved publication dates to the cited papers' retraction dates. Where only a publication month was provided, the first of the month is used.
 
 ```{r parse-inputs}
 # read edited file into new df
-refs_manual <- read.csv("data/refs_same_year_final.csv")
+refs_manual <- read.csv("data/citations/refs_same_year_final.csv")
 
 month.names <- c(
   'JAN' = 1,
@@ -243,7 +243,7 @@ There were only three citing papers published in the retraction year for which n
 Based on retraction notices and other documentation associated with the retracted papers, we identified only one study, "Nonmetropolitan sex-role ideologies: A longitudinal study" (Johnson, 1999) as having been retracted due to issues in the original data. The data used was from the National Survey of Families and Households, Wave 2: 1992-1994. The following code totals the number of times the NSFH data files have been downloaded from ICPSR.
 
 ```{r nsfh-downloads}
-downloads <- read_delim(file = "icpsr_nsfh_file_downloads.txt", 
+downloads <- read_delim(file = "data/icpsr/icpsr_nsfh_file_downloads.txt", 
                         delim = ',', col_types = "ciii")
 
 # total number downloads

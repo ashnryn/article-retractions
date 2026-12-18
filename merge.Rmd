@@ -1,0 +1,113 @@
+---
+title: "ICPSR/Retraction Watch Data - Preprocessing and Merge"
+author: "Ashvin Narayan"
+date: "26 September 2025"
+output: pdf_document
+---
+
+## Outline
+
+This document includes code used to merge the ICPSR Bibliography and Retraction Watch dataset to derive the analytic dataset used in our paper. The merge was performed using exact matches based on DOIs, and (for publications without DOIs listed in ICPSR).
+
+Data used in this file (`icpsr_final.csv` and `rw_final.csv`) are outputs of `preprocessing/preprocessing.R`, which performs data cleaning (standardizing NA values and date-type values) and preprocessing (deriving publication and retraction years, reformatting author name variables) on the raw data files `icpsr_bib.csv` and `retraction_watch.csv`. ICPSR Bibliography data files can be found in the `data/icpsr/` folder, and Retraction Watch data files can be found in `data/retraction-watch/`.
+
+## Setup
+
+```{r setup, message = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE)
+library(tidyverse)
+library(ggplot2)
+library(lubridate)
+
+## MODIFY TO WORKING DIRECTORY
+dirpath = NULL
+
+# load data
+icpsr <- read_csv(paste0(dirpath, "data/icpsr/icpsr_final.csv"))
+retractions <- read_csv(paste0(dirpath, "data/retraction-watch/rw_final.csv"))
+```
+
+## Initial Merge
+
+
+```{r initial}
+# Initial brief attempt at a merge
+merged <- inner_join(
+  x = (icpsr %>% 
+         filter(!is.na(DOI)) %>% 
+         select(Title, Author.s.list, DOI, Year.Published, Date.Published) %>% 
+         unnest(c(DOI))),
+  y = (retractions %>% 
+         filter(!is.na(OriginalPaperDOI)) %>% 
+         select(Author.s.list, Journal, RetractionYear, RetractionDate, 
+                OriginalPaperDOI, RetractionNature, Reason) %>% 
+         unnest(c(OriginalPaperDOI))),
+  by = join_by(DOI == OriginalPaperDOI)
+)
+
+merged |> 
+  select(Title, RetractionNature) |>
+  knitr::kable(
+    col.names = c("Title", "Type")
+  )
+
+# returns 9 observations - one duplicate
+# remove duplicate correction for Bhatta & Glantz from merged
+merged = merged |>
+  filter(!(str_equal(DOI, "10.1161/JAHA.119.012317") & 
+             str_equal(RetractionNature, "Correction")))
+```
+
+## Fuzzy Matching
+
+```{r fuzzy}
+# drop all ICPSR entries with DOIs, as we already checked for matches using DOI.
+icpsr_fuzz <- icpsr |> filter(is.na(DOI))
+
+# merge based on title, publication year
+merged_fuzzy <- inner_join(
+  x = (icpsr_fuzz %>%
+         select(Title, Author.s.list, DOI, Year.Published, Date.Published)),
+  y = (retractions %>% 
+         select(Title, Author.s.list, Journal, RetractionYear, RetractionDate, 
+                OriginalPaperYear, RetractionNature, Reason) %>%
+         unnest(Title)),
+  by = join_by(Title == Title, Year.Published == OriginalPaperYear),
+  multiple = "all"
+)
+
+merged_fuzzy|> 
+  select(Title, RetractionNature) |>
+  knitr::kable(
+    col.names = c("Title", "Type")
+  )
+
+# Manual checking shows that Author.s.list.x and Author.s.list.y largely match
+matrix(
+  data = c(merged_fuzzy$Author.s.list.x, merged_fuzzy$Author.s.list.y),
+  ncol = 2
+) |> knitr::kable(
+  col.names = c("Authors (ICPSR)", "Authors (RW)")
+)
+
+# Unclear why the Retraction Watch entry does not include Eaton 
+
+rw_fuzz <- retractions |> filter(is.na(OriginalPaperDOI))
+
+merged_fuzzy_2 <- inner_join(
+  x = (icpsr %>%
+         select(Title, Author.s.list, DOI, Year.Published, Date.Published)),
+  y = (rw_fuzz %>%
+         select(Title, Author.s.list, Journal, RetractionYear, RetractionDate, 
+                OriginalPaperYear, RetractionNature, Reason) %>%
+         unnest(Title)),
+  by = join_by(Title == Title, Year.Published == OriginalPaperYear)
+)
+
+# append merged_fuzzy to merged
+merged <- rbind(merged, merged_fuzzy)
+rm(merged_fuzzy, icpsr_fuzz)
+
+# write csv for use in citation_data, etc
+write_csv(merged, paste0(dirpath, "data/merged.csv"))
+```

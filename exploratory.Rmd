@@ -9,11 +9,10 @@ output: pdf_document
 
 This document includes code used to perform exploratory analysis of the ICPSR Bibliography of Data-Related Literature and the Retraction Watch Database. This includes:
 
-* Some data cleaning and reformatting (specifically on the `file.id` variable),
-* Computing counts and proportions of citations by year, as well as pre- and post-retraction,
-* Identifying citations which are missing data or otherwise cannot be classified as pre- or post-retraction,
-* Computing the total number of downloads of the data files for the National Survey of Families and Households (Bumpass & Sweet, 2018),
-* Generating visualizations of citation counts and proportions over time, relative to when the cited papers were retracted.
+* Evaluating missing data in variables such as DOI, RIS type, and publiacation date,
+* Summarizing entries in the Retraction Watch dataset by journal, publisher, remedy type, and retraction reason.
+
+Data used in this file are the raw data files `icpsr_bib.csv` and `retraction_watch.csv` (found in `data/icpsr/` and `data/retraction-watch/` respectively). Summaries in this file were used to inform data cleaning and preprocessing.
 
 ## Setup
 
